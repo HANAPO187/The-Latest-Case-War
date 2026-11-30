@@ -49,6 +49,7 @@ button:disabled{opacity:.4;cursor:not-allowed;filter:none}
 .go{background:var(--gold);color:#21161a;font-weight:800;padding:0 26px;font-size:17px}
 .notice{background:#0003;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}
 .notice b{color:var(--gold)}
+.wk{margin:0 0 4px;font-weight:800;color:var(--gold);font-size:15px}
 .notice ul{margin:6px 0 0;padding-left:18px}
 /* play */
 .fig{position:relative;aspect-ratio:1000/400;border-radius:12px;overflow:hidden;background:#000}
@@ -157,7 +158,7 @@ tr.me td{background:color-mix(in srgb,var(--gold) 25%,transparent)}
 <div class="acts"><button class="go" id="again">같은 모드 다시</button><button id="toMenu">모드 선택</button></div>
 </section>
 </div>
-<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 12개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 틀리면 맞혔을 때 받을 금화의 절반을 잃고, 적에게 중장 병사 지원군이 나옵니다. 정답률이 70% 이하이면 적 성 체력이 1에서 멈춰 함락(클리어)할 수 없습니다. 랭킹 점수는 클리어 여부 → 클리어 시간(빠를수록 높음) → 정답률 순으로 정해집니다. 난이도는 어려움으로 고정되어 있습니다.</p>
+<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 12개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 틀리면 맞혔을 때 받을 금화의 절반을 잃고, 적에게 중장 병사 지원군이 나옵니다. 정답률이 70% 이하이면 적 성 체력이 1에서 멈춰 함락(클리어)할 수 없습니다. 랭킹은 매주 월요일 0시에 초기화됩니다. 랭킹 점수는 클리어 여부 → 클리어 시간(빠를수록 높음) → 정답률 순으로 정해집니다. 난이도는 어려움으로 고정되어 있습니다.</p>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -480,18 +481,24 @@ async function saveScore(){
  catch(e){msg("랭킹 저장에 실패했습니다. 이 기기에만 저장했습니다.")}
 }
 function rkTabs(){$("rkTabs").innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" aria-selected="${k===rkMode}">${m.n}</button>`).join("");for(const b of document.querySelectorAll("#rkTabs button"))b.onclick=()=>loadRank(b.dataset.m)}
+// 주간 랭킹: 한국시간 매주 월요일 0시에 초기화
+function weekRange(){const K=9*3600e3,now=new Date(Date.now()+K);const dow=(now.getUTCDay()+6)%7;
+ const mon=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-dow);const sun=new Date(mon+6*864e5),m=new Date(mon);
+ const f=d=>`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`;return{start:new Date(mon-K),label:`${m.getUTCFullYear()}년 ${f(m)}(월) ~ ${f(sun)}(일)`}}
 async function loadRank(m){
  rkMode=m;rkTabs();const body=$("rkBody");body.innerHTML=`<p class="empty">랭킹을 불러오는 중…</p>`;
  const lb=localBest()[m];
  const mine=lb?`<p class="hint">이 기기의 최고 기록: ${esc(lb.name)} · ${Number(lb.score).toLocaleString()}점 · 정답률 ${lb.acc}%</p>`:"";
  if(!db){body.innerHTML=`<p class="empty">공유 랭킹이 아직 설정되지 않았습니다.</p>${mine}`;return}
  let done=false;const timer=setTimeout(()=>{if(!done)body.innerHTML=`<p class="empty">랭킹 서버에 연결되지 않았습니다. 잠시 후 다시 열어 주세요.</p>${mine}`},10000);
- try{const snap=await db.collection(COL[m]).orderBy("score","desc").limit(500).get();done=true;clearTimeout(timer);
+ const wk=weekRange();
+ try{const snap=await db.collection(COL[m]).where("at",">=",wk.start).get();done=true;clearTimeout(timer);
   const seen=new Set(),rows=[];
-  for(const d of snap.docs){const r=d.data()||{};if(!(Number(r.acc)>=CLEAR_ACC))continue;const k=String(r.name||"무명");if(seen.has(k))continue;seen.add(k);rows.push(r);if(rows.length>=30)break}
-  if(!rows.length){body.innerHTML=`<p class="empty">아직 ${MODES[m].n} 모드 기록이 없습니다. 첫 번째 주인공이 되어 보세요!</p>${mine}`;return}
+  const docs=snap.docs.slice().sort((a,b)=>Number((b.data()||{}).score||0)-Number((a.data()||{}).score||0));
+  for(const d of docs){const r=d.data()||{};if(!(Number(r.acc)>=CLEAR_ACC))continue;const k=String(r.name||"무명");if(seen.has(k))continue;seen.add(k);rows.push(r);if(rows.length>=30)break}
+  if(!rows.length){body.innerHTML=`<p class="wk">📅 이번 주 랭킹 · ${wk.label}</p><p class="empty">이번 주 ${MODES[m].n} 모드 기록이 아직 없습니다. 첫 번째 주인공이 되어 보세요!</p>${mine}`;return}
   const me=($("nick").value.trim()||"");
-  body.innerHTML=`<p class="hint">닉네임별 최고 기록 상위 30명 · 정답률 ${CLEAR_ACC}% 이상 기록만 표시</p><table><thead><tr><th class="n">순위</th><th>닉네임</th><th class="n">점수</th><th class="n">정답률</th><th class="n">결과</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${me&&r.name===me?"me":""}"><td class="n">${i+1}</td><td>${esc(r.name||"무명")}</td><td class="n">${Number(r.score||0).toLocaleString()}</td><td class="n">${Number(r.acc||0)}%</td><td class="n">${r.win?"승소":"패소"}</td></tr>`).join("")}</tbody></table>${mine}`}
+  body.innerHTML=`<p class="wk">📅 이번 주 랭킹 · ${wk.label}</p><p class="hint">매주 월요일 0시(한국시간)에 초기화 · 닉네임별 최고 기록 상위 30명 · 정답률 ${CLEAR_ACC}% 이상 기록만 표시</p><table><thead><tr><th class="n">순위</th><th>닉네임</th><th class="n">점수</th><th class="n">정답률</th><th class="n">결과</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${me&&r.name===me?"me":""}"><td class="n">${i+1}</td><td>${esc(r.name||"무명")}</td><td class="n">${Number(r.score||0).toLocaleString()}</td><td class="n">${Number(r.acc||0)}%</td><td class="n">${r.win?"승소":"패소"}</td></tr>`).join("")}</tbody></table>${mine}`}
  catch(e){done=true;clearTimeout(timer);body.innerHTML=`<p class="empty">랭킹을 불러오지 못했습니다.</p>${mine}`}
 }
 
