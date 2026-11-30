@@ -154,7 +154,7 @@ tr.me td{background:color-mix(in srgb,var(--gold) 25%,transparent)}
 <div class="acts"><button class="go" id="again">같은 모드 다시</button><button id="toMenu">모드 선택</button></div>
 </section>
 </div>
-<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 12개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 틀리면 맞혔을 때 받을 금화의 절반을 잃고, 적에게 중장 병사 지원군이 나옵니다. 난이도는 어려움으로 고정되어 있습니다.</p>
+<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 12개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 틀리면 맞혔을 때 받을 금화의 절반을 잃고, 적에게 중장 병사 지원군이 나옵니다. 랭킹 점수는 클리어 여부 → 클리어 시간(빠를수록 높음) → 정답률 순으로 정해집니다. 난이도는 어려움으로 고정되어 있습니다.</p>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -229,9 +229,11 @@ function evolve(){if(!S.run||S.pause||S.age>=4||S.exp<NEED[S.age])return;S.age++
 
 function step(dt){
  S.t+=dt;S.gold+=dt*.8*CM[S.age];if(S.shake>0)S.shake-=dt;
- const ea=Math.min(4,Math.floor(S.t/(230*S.diff)));if(ea>S.eAge){S.eAge=ea;if(S.eTur>=0)S.eTur=ea}
+ const ea=Math.min(4,Math.floor((S.t+30)/(230*S.diff)));if(ea>S.eAge){S.eAge=ea;if(S.eTur>=0)S.eTur=ea}
  if(S.t>80*S.diff&&S.eTur<0)S.eTur=S.eAge;
- S.spawnT-=dt;if(S.spawnT<=0){const r=Math.random();spawn(1,r<.55?0:r<.85?1:2);S.spawnT=(7-Math.min(3,S.t/140))*S.diff*(.7+Math.random()*.6)}
+ if(!S.rage&&S.eAge<=1&&S.eHp<=BHP*.5){S.rage=30;S.fx.push({k:"txt",x:W*.72,y:120,t:2.4,s:"적 총동원령! 30초간 병력 증원",big:1})}
+ if(S.rage>0)S.rage-=dt;
+ S.spawnT-=dt*(S.rage>0?1.5:1);if(S.spawnT<=0){const r=Math.random();spawn(1,r<.55?0:r<.85?1:2);S.spawnT=(7-Math.min(3,S.t/140))*S.diff*(.7+Math.random()*.6)}
  const U=S.units;
  for(const u of U){
   u.cd-=dt;u.atk=Math.max(0,u.atk-dt*3);u.hit=Math.max(0,u.hit-dt*4);const dir=u.side?-1:1;
@@ -257,12 +259,13 @@ function hit(u,e){if(u.type===1||(u.type===2&&u.age>=2))shoot(u,e.x,GY-26,e,u.dm
 function turret(dt,side){
  const lv=side?S.eTur:S.tur;if(lv<0)return;const k=side?"eTurCd":"turCd";S[k]-=dt;if(S[k]>0)return;
  const bx=side?EB:PB;let tg=null,bd=300;for(const e of S.units)if(e.side!==side){const d=Math.abs(e.x-bx);if(d<bd){bd=d;tg=e}}
- if(tg){S[k]=lv===4?.6:1.1;S.shots.push({x:bx+(side?-30:30),y:GY-150,tx:tg.x,ty:GY-26,t:0,v:lv===4?6:3,tg,dmg:13*M[lv]*(lv===4?.6:1),kind:lv,side,tur:1,c:lv===4?"#7fe3ff":"#ffb35c"})}
+ if(tg){S[k]=lv===4?.6:1.1;S.shots.push({x:bx+(side?-30:30),y:GY-150,tx:tg.x,ty:GY-26,t:0,v:lv===4?6:3,tg,dmg:13*M[lv]*(lv===4?.6*.6:lv<=1?1.2:1),kind:lv,side,tur:1,c:lv===4?"#7fe3ff":"#ffb35c"})}
 }
 function end(win){
  if(!S.run)return;S.run=false;S.win=win;
- S.score+=S.age*300+(win?2000+Math.max(0,Math.round(S.pHp)):0);
- S.acc=S.total?Math.round(S.right/S.total*100):0;
+ S.acc=S.total?Math.round(S.right/S.total*100):0;S.play=S.score+S.age*300;
+ if(win){S.bWin=1000000;S.bTime=1000*Math.max(0,3600-Math.floor(S.t));S.bAcc=S.acc*5;S.score=S.bWin+S.bTime+S.bAcc}
+ else S.score=Math.min(999999,S.play);
  renderResult();show("result");selectTab(S.wrong.length&&!win?"sum":"sum");saveScore();
 }
 
@@ -445,6 +448,7 @@ function renderResult(){
  const t=Math.floor(S.t);
  $("p-sum").innerHTML=`<h2>${S.win?"승소! 적 성 함락":"패소… 우리 성 함락"}</h2><p class="hint">${esc(S.nick)} · ${MODES[mode].n} 모드 · ${Math.floor(t/60)}분 ${t%60}초</p>
  <div class="big"><div><b>${S.score.toLocaleString()}</b><span>최종 점수</span></div><div><b>${S.acc}%</b><span>정답률 ${S.right}/${S.total}</span></div><div><b>${S.best}</b><span>최고 연속 정답</span></div><div><b>${AGES[S.age].n}</b><span>도달한 시대 · 처치 ${S.kills}</span></div></div>
+ <p class="hint">${S.win?`점수 구성: 클리어 ${S.bWin.toLocaleString()} + 시간 보너스 ${S.bTime.toLocaleString()} (빠를수록 높음) + 정답률 보너스 ${S.bAcc}`:`클리어하지 못해 플레이 점수만 기록됩니다. 클리어하면 100만 점 + 빠를수록 큰 시간 보너스를 받습니다.`}</p>
  <p>${S.wrong.length?`틀린 판례 <b>${S.wrong.length}개</b>의 해설을 '오답 해설' 탭에서 확인하세요.`:"틀린 문제가 없습니다. 완벽합니다!"}</p><p class="hint" id="saveMsg">랭킹에 기록하는 중…</p>`;
  const rv=$("p-rev");
  if(!S.wrong.length){rv.innerHTML=`<p class="empty">이번 전투에서 틀린 문제가 없습니다.</p>`;return}
