@@ -120,7 +120,7 @@ tr.me td{background:color-mix(in srgb,var(--gold) 25%,transparent)}
 <b>📢 난이도 상승 공지</b> — 변호사시험까지 남은 날짜에 맞춰 게임 난이도가 <b>일주일마다 한 단계씩 상승</b>합니다. 시험이 가까워질수록 적이 더 강해지니, 지금부터 최신판례를 꾸준히 정복해 두세요!
 </div>
 <div class="notice">
-<b>출제 범위 안내</b> — 모든 OX 문제는 <b>강사별 최신판례집</b>에 실린 판례를 바탕으로, 변호사시험·모의고사 선택형 지문과 같은 방식(사례형 지문, 판시 문구의 한 요소를 바꾼 함정)으로 만들었습니다. 문제마다 판례번호를 표시하고, 게임이 끝나면 틀린 문제의 해설을 볼 수 있습니다.
+<b>출제 범위 안내</b> — 모든 OX 문제는 <b>강사 최신판례 문제집</b>에 실린 판례를 바탕으로, 변호사시험·모의고사 선택형 지문과 같은 방식(사례형 지문, 판시 문구의 한 요소를 바꾼 함정)으로 만들었습니다. 문제마다 판례번호를 표시하고, 게임이 끝나면 틀린 문제의 해설을 볼 수 있습니다.
 <ul id="srcList"></ul>
 </div>
 </section>
@@ -456,7 +456,7 @@ function renderResult(){
  const rv=$("p-rev");
  if(!S.wrong.length){rv.innerHTML=`<p class="empty">이번 전투에서 틀린 문제가 없습니다.</p>`;return}
  const seen=new Set(),list=S.wrong.filter(w=>{const k=w.q[2];if(seen.has(k))return false;seen.add(k);return true});
- rv.innerHTML=`<h2>오답 해설</h2><p class="hint">틀린 지문 ${list.length}개 · 강사별 최신판례집 기준</p><ol class="rv">${list.map((w,i)=>`<li><div class="hint">${i+1}. ${esc(w.q[4])}</div><div class="st">${esc(w.q[2])}</div><div class="ans"><span>정답 <span class="pill ${w.q[1]==="O"?"o":"x"}">${w.q[1]}</span></span><span>내 답 <span class="pill ${w.my==="O"?"o":"x"}">${w.my}</span></span></div>${w.q[3]?`<div class="ex">${esc(w.q[3])}</div>`:`<div class="ex">지문의 내용이 판례의 판시사항 그대로입니다.</div>`}<div class="meta">출처: ${esc(srcOf(w.q))}</div></li>`).join("")}</ol>`;
+ rv.innerHTML=`<h2>오답 해설</h2><p class="hint">틀린 지문 ${list.length}개 · 강사 최신판례 문제집 기준</p><ol class="rv">${list.map((w,i)=>`<li><div class="hint">${i+1}. ${esc(w.q[4])}</div><div class="st">${esc(w.q[2])}</div><div class="ans"><span>정답 <span class="pill ${w.q[1]==="O"?"o":"x"}">${w.q[1]}</span></span><span>내 답 <span class="pill ${w.my==="O"?"o":"x"}">${w.my}</span></span></div>${w.q[3]?`<div class="ex">${esc(w.q[3])}</div>`:`<div class="ex">지문의 내용이 판례의 판시사항 그대로입니다.</div>`}<div class="meta">출처: ${esc(srcOf(w.q))}</div></li>`).join("")}</ol>`;
 }
 function selectTab(t){for(const b of document.querySelectorAll("#tabs button"))b.setAttribute("aria-selected",b.dataset.t===t);for(const k of["sum","rev","rank"])$("p-"+k).classList.toggle("hide",k!==t);if(t==="rank")loadRank(rkMode)}
 for(const b of document.querySelectorAll("#tabs button"))b.onclick=()=>selectTab(b.dataset.t);
