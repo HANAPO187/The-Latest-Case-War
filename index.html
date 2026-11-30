@@ -134,7 +134,7 @@ tr.me td{background:color-mix(in srgb,var(--gold) 25%,transparent)}
 <button id="evo" class="ev"><span>시대 진화</span><small></small></button>
 </div>
 <div class="card">
-<div><div class="q" id="q"></div><div class="cite"><span class="longtag hide" id="longtag">긴 지문 · 정답 보상 ×1.5</span><span id="cite"></span></div><div class="fb" id="fb"></div><button id="nextBtn" class="hide nextb">다음 문제 (Enter)</button></div>
+<div><div class="q" id="q"></div><div class="cite"><span id="cite"></span></div><div class="fb" id="fb"></div><button id="nextBtn" class="hide nextb">다음 문제 (Enter)</button></div>
 <div class="ox"><button class="bo" id="bO" aria-label="O">O</button><button class="bx" id="bX" aria-label="X">X</button></div>
 </div>
 <div class="hud" id="hud"></div>
@@ -154,7 +154,7 @@ tr.me td{background:color-mix(in srgb,var(--gold) 25%,transparent)}
 <div class="acts"><button class="go" id="again">같은 모드 다시</button><button id="toMenu">모드 선택</button></div>
 </section>
 </div>
-<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 30개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 사례형(甲·乙 등장)이거나 긴 지문은 맞히면 금화·경험치·점수를 1.5배로 받습니다.</p>
+<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 30개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 난이도는 어려움으로 고정되어 있습니다. 내가 시대를 진화하면 적도 함께 진화합니다.</p>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -176,7 +176,7 @@ const AGES=[
  {n:"미래",s:"AI 법정 시대",sky:["#0f1530","#3a4678"],far:"#2b3460",gr:"#2a2f45",gr2:"#1d2133",u:["집행 안드로이드","레이저병","메카"],tw:"레이저포"}];
 const NEED=[1200,3600,7800,15000];
 const M=[1,1.9,3.4,6,10],CM=[1,1.8,3,5,8];
-const T=[{hp:60,dmg:12,rg:32,cd:.8,sp:42,c:20},{hp:42,dmg:9,rg:150,cd:1.15,sp:38,c:32},{hp:170,dmg:26,rg:46,cd:1.25,sp:30,c:65}];
+const T=[{hp:60,dmg:12,rg:32,cd:.8,sp:42,c:20},{hp:42,dmg:9,rg:210,cd:1.15,sp:38,c:32},{hp:115,dmg:26,rg:46,cd:1.25,sp:30,c:65}];
 const W=1000,H=400,GY=332,PB=58,EB=942,BHP=1500,SP_EVERY=30,US=1.45;
 const $=id=>document.getElementById(id);
 const cv=$("cv"),cx=cv.getContext("2d");
@@ -198,23 +198,21 @@ function show(id){for(const s of["menu","play","result"])$(s).classList.toggle("
 /* ================= 게임 상태 ================= */
 function newGame(){
  const nick=$("nick").value.trim()||"무명 수험생";try{localStorage.setItem("lw_nick",nick)}catch(e){}
- S={nick,t:0,run:true,pause:false,gold:120,exp:0,age:0,eAge:0,pHp:BHP,eHp:BHP,units:[],shots:[],fx:[],tur:-1,eTur:-1,turCd:0,eTurCd:0,sp:0,spc:0,combo:0,best:0,right:0,total:0,wrong:[],kills:0,score:0,spawnT:5,lock:false,diff:1,shake:0};
+ S={nick,t:0,run:true,pause:false,gold:120,exp:0,age:0,eAge:0,pHp:BHP,eHp:BHP,units:[],shots:[],fx:[],tur:-1,eTur:-1,turCd:0,eTurCd:0,sp:0,spc:0,combo:0,best:0,right:0,total:0,wrong:[],kills:0,score:0,spawnT:4,lock:false,diff:.72,shake:0};
  qList=shuffle(pool(mode).slice());qi=0;show("play");nextQ();ui();
  cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
-const LONG_MUL=1.5,isLong=q=>/[甲乙丙丁]/.test(q[2])||q[2].length>=110;
-function nextQ(){if(!S||!S.run)return;if(qi>=qList.length){qList=shuffle(pool(mode).slice());qi=0}cur=qList[qi++];$("q").textContent=cur[2];$("cite").textContent=`${cur[4]} · ${srcOf(cur)}`;$("longtag").classList.toggle("hide",!isLong(cur));$("fb").textContent="";$("fb").className="fb";S.lock=false;ui()}
+function nextQ(){if(!S||!S.run)return;if(qi>=qList.length){qList=shuffle(pool(mode).slice());qi=0}cur=qList[qi++];$("q").textContent=cur[2];$("cite").textContent=`${cur[4]} · ${srcOf(cur)}`;$("fb").textContent="";$("fb").className="fb";S.lock=false;ui()}
 let nextT=0;function queueNext(ms,wait){clearTimeout(nextT);S.waitNext=!!wait;$("nextBtn").classList.toggle("hide",!wait);nextT=setTimeout(goNext,ms)}
 function goNext(){clearTimeout(nextT);if(!S)return;S.waitNext=false;$("nextBtn").classList.add("hide");nextQ()}
 function answer(a){
  if(!S||!S.run||S.pause||S.lock||!cur)return;S.lock=true;S.total++;
  const fb=$("fb");
  if(a===cur[1]){S.right++;S.combo++;S.best=Math.max(S.best,S.combo);
-  const lm=isLong(cur)?LONG_MUL:1;if(lm>1)S.longRight=(S.longRight||0)+1;
-  const g=Math.round(38*CM[S.age]*(1+.1*Math.min(S.combo,10))*lm);S.gold+=g;S.exp+=Math.round((60+Math.min(S.combo,10)*8)*lm);
-  S.score+=Math.round(100*(1+.1*Math.min(S.combo,10))*lm);
+  const g=Math.round(38*CM[S.age]*(1+.1*Math.min(S.combo,10)));S.gold+=g;S.exp+=Math.round(60+Math.min(S.combo,10)*8);
+  S.score+=Math.round(100*(1+.1*Math.min(S.combo,10)));
   if(!S.sp){S.spc++;if(S.spc>=SP_EVERY){S.sp=1;S.spc=0;S.fx.push({k:"txt",x:W/2,y:120,t:2,s:"판례 폭격 충전!",big:1})}}
-  fb.className="fb ok";fb.textContent=`정답! +${g} 금화${lm>1?" (긴 지문 ×1.5)":""}${S.combo>1?` · ${S.combo}연속`:""}${cur[3]?" — "+cur[3]:""}`;queueNext(cur[3]?1600:800)}
+  fb.className="fb ok";fb.textContent=`정답! +${g} 금화${S.combo>1?` · ${S.combo}연속`:""}${cur[3]?" — "+cur[3]:""}`;queueNext(cur[3]?1600:800)}
  else{S.combo=0;S.wrong.push({q:cur,my:a});fb.className="fb no";fb.textContent=`오답 (정답 ${cur[1]}) — ${cur[3]||"지문이 판례의 판시 내용 그대로입니다."}`;queueNext(7000,true)}
  ui();
 }
@@ -226,7 +224,7 @@ function spawn(side,type){
 }
 function buyTur(){const c=Math.round(100*CM[S.age]);if(!S.run||S.pause||S.tur>=S.age||S.gold<c)return;S.gold-=c;S.tur=S.age;ui()}
 function special(){if(!S.run||S.pause||S.sp<1)return;S.sp=0;S.spc=0;S.shake=.6;for(let i=0;i<30;i++)S.fx.push({k:"gav",x:PB+180+Math.random()*(EB-PB-200),y:-40-Math.random()*300,v:440+Math.random()*140,r:Math.random()*6,hit:false});ui()}
-function evolve(){if(!S.run||S.pause||S.age>=4||S.exp<NEED[S.age])return;S.age++;S.score+=300;S.fx.push({k:"txt",x:W/2,y:110,t:2.2,s:`${AGES[S.age].n} — ${AGES[S.age].s}`,big:1});ui()}
+function evolve(){if(!S.run||S.pause||S.age>=4||S.exp<NEED[S.age])return;S.age++;S.score+=300;if(S.eAge<S.age){S.eAge=S.age;if(S.eTur>=0)S.eTur=S.eAge;S.fx.push({k:"txt",x:W/2,y:150,t:2.2,s:"적도 시대를 진화했다!"})}S.fx.push({k:"txt",x:W/2,y:110,t:2.2,s:`${AGES[S.age].n} — ${AGES[S.age].s}`,big:1});ui()}
 
 function step(dt){
  S.t+=dt;S.gold+=dt*.8*CM[S.age];if(S.shake>0)S.shake-=dt;
@@ -236,11 +234,12 @@ function step(dt){
  const U=S.units;
  for(const u of U){
   u.cd-=dt;u.atk=Math.max(0,u.atk-dt*3);u.hit=Math.max(0,u.hit-dt*4);const dir=u.side?-1:1;
-  let tgt=null,td=1e9;for(const e of U)if(e.side!==u.side&&e.hp>0){const d=(e.x-u.x)*dir;if(d>-12&&d<td){td=d;tgt=e}}
+  let tgt=null,td=1e9,t2=null,td2=1e9;for(const e of U)if(e.side!==u.side&&e.hp>0){const d=(e.x-u.x)*dir;if(d>-12){if(d<td){t2=tgt;td2=td;td=d;tgt=e}else if(d<td2){td2=d;t2=e}}}
   const baseD=u.side?u.x-(PB+28):(EB-28)-u.x;
-  if(tgt&&td<=u.rg){if(u.cd<=0){u.cd=u.cdMax;u.atk=1;hit(u,tgt)}continue}
+  if(tgt&&td<=u.rg){if(u.cd<=0){u.cd=u.cdMax;u.atk=1;let t=tgt;if(u.type===1&&t2&&td2<=u.rg){u.alt=!u.alt;if(u.alt)t=t2}hit(u,t)}continue}
   if(baseD<=u.rg&&(!tgt||td>baseD)){if(u.cd<=0){u.cd=u.cdMax;u.atk=1;if(u.type===1)shoot(u,u.side?PB+10:EB-10,GY-60,null,u.dmg);else{if(u.side)S.pHp-=u.dmg;else S.eHp-=u.dmg}}continue}
-  let blocked=false;for(const f of U)if(f!==u&&f.side===u.side&&f.hp>0){const d=(f.x-u.x)*dir;if(d>0&&d<(u.type===2||f.type===2?44:18)){blocked=true;break}}
+  const siege=(!tgt||td>baseD)&&baseD<=u.rg+90;
+  let blocked=false;if(!siege)for(const f of U)if(f!==u&&f.side===u.side&&f.hp>0){const d=(f.x-u.x)*dir;if(d>0&&d<(u.type===2||f.type===2?44:18)){blocked=true;break}}
   if(!blocked){u.x+=dir*u.sp*dt;u.ph+=dt*u.sp/6}
  }
  turret(dt,0);turret(dt,1);
