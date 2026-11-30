@@ -157,7 +157,7 @@ tr.me td{background:color-mix(in srgb,var(--gold) 25%,transparent)}
 <div class="acts"><button class="go" id="again">같은 모드 다시</button><button id="toMenu">모드 선택</button></div>
 </section>
 </div>
-<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 12개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 틀리면 맞혔을 때 받을 금화의 절반을 잃고, 적에게 중장 병사 지원군이 나옵니다. 랭킹 점수는 클리어 여부 → 클리어 시간(빠를수록 높음) → 정답률 순으로 정해집니다. 난이도는 어려움으로 고정되어 있습니다.</p>
+<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 12개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 틀리면 맞혔을 때 받을 금화의 절반을 잃고, 적에게 중장 병사 지원군이 나옵니다. 정답률이 70% 이하이면 적 성 체력이 1에서 멈춰 함락(클리어)할 수 없습니다. 랭킹 점수는 클리어 여부 → 클리어 시간(빠를수록 높음) → 정답률 순으로 정해집니다. 난이도는 어려움으로 고정되어 있습니다.</p>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -180,7 +180,7 @@ const AGES=[
 const NEED=[1200,3600,7800,15000];
 const M=[1,1.9,3.4,6,10],CM=[1,1.8,3,5,8];
 const T=[{hp:60,dmg:12,rg:32,cd:.8,sp:42,c:20},{hp:42,dmg:9,rg:210,cd:1.15,sp:38,c:32},{hp:145,dmg:26,rg:46,cd:1.25,sp:30,c:65}];
-const W=1000,H=400,GY=332,PB=58,EB=942,BHP=1500,SP_EVERY=12,US=1.45;
+const W=1000,H=400,GY=332,PB=58,EB=942,BHP=1500,SP_EVERY=12,CLEAR_ACC=70,US=1.45;
 const $=id=>document.getElementById(id);
 const cv=$("cv"),cx=cv.getContext("2d");
 let mode="crim",S=null,raf=0,last=0,qList=[],qi=0,cur=null;
@@ -255,6 +255,7 @@ function step(dt){
  S.fx=S.fx.filter(f=>f.k==="gav"?!(f.hit&&f.t<=0):f.t>0);
  for(const u of U)if(u.hp<=0&&!u.dead){u.dead=true;S.fx.push({k:"die",u,t:.9});if(u.side){S.gold+=u.val*.7;S.exp+=u.val*.9;S.kills++;S.score+=Math.round(u.val*.5)}else S.exp+=u.val*.25}
  S.units=U.filter(u=>!u.dead);
+ if(S.eHp<=0&&!(S.total&&S.right/S.total*100>CLEAR_ACC)){S.eHp=1;S.lockMsg=(S.lockMsg||0)-dt;if(S.lockMsg<=0){S.lockMsg=3;S.fx.push({k:"txt",x:W*.72,y:120,t:2.6,s:`정답률 ${CLEAR_ACC}% 초과 시에만 함락 가능 (현재 ${S.total?Math.round(S.right/S.total*100):0}%)`,big:1})}}
  if(S.eHp<=0||S.pHp<=0)end(S.eHp<=0);
 }
 function shoot(u,tx,ty,tg,dmg){const a=u.age;S.shots.push({x:u.x+(u.side?-14:14),y:GY-US*(u.type===2?36:30),tx,ty,t:0,v:a===4?7:a>=2?4.5:2.6,tg,dmg,base:tg?null:(u.side?0:1),kind:a,side:u.side,c:a===4?"#7fe3ff":"#ffd27a"})}
