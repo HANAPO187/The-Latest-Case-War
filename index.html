@@ -154,7 +154,7 @@ tr.me td{background:color-mix(in srgb,var(--gold) 25%,transparent)}
 <div class="acts"><button class="go" id="again">같은 모드 다시</button><button id="toMenu">모드 선택</button></div>
 </section>
 </div>
-<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 30개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 난이도는 어려움으로 고정되어 있습니다.</p>
+<p class="hint">조작: O/X 키 또는 ←/→ 답하기 · 1·2·3 병사 · T 포탑 · S 판례 폭격 · E 진화 · P 일시정지. 판례 폭격은 정답 12개마다 1회 충전되며, 쓰기 전까지는 더 쌓이지 않습니다. 틀리면 맞혔을 때 받을 금화의 절반을 잃고, 적에게 중장 병사 지원군이 나옵니다. 난이도는 어려움으로 고정되어 있습니다.</p>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -177,7 +177,7 @@ const AGES=[
 const NEED=[1200,3600,7800,15000];
 const M=[1,1.9,3.4,6,10],CM=[1,1.8,3,5,8];
 const T=[{hp:60,dmg:12,rg:32,cd:.8,sp:42,c:20},{hp:42,dmg:9,rg:210,cd:1.15,sp:38,c:32},{hp:145,dmg:26,rg:46,cd:1.25,sp:30,c:65}];
-const W=1000,H=400,GY=332,PB=58,EB=942,BHP=1500,SP_EVERY=30,US=1.45;
+const W=1000,H=400,GY=332,PB=58,EB=942,BHP=1500,SP_EVERY=12,US=1.45;
 const $=id=>document.getElementById(id);
 const cv=$("cv"),cx=cv.getContext("2d");
 let mode="crim",S=null,raf=0,last=0,qList=[],qi=0,cur=null;
@@ -205,15 +205,16 @@ function newGame(){
 function nextQ(){if(!S||!S.run)return;if(qi>=qList.length){qList=shuffle(pool(mode).slice());qi=0}cur=qList[qi++];$("q").textContent=cur[2];$("cite").textContent=`${cur[4]} · ${srcOf(cur)}`;$("fb").textContent="";$("fb").className="fb";S.lock=false;ui()}
 let nextT=0;function queueNext(ms,wait){clearTimeout(nextT);S.waitNext=!!wait;$("nextBtn").classList.toggle("hide",!wait);nextT=setTimeout(goNext,ms)}
 function goNext(){clearTimeout(nextT);if(!S)return;S.waitNext=false;$("nextBtn").classList.add("hide");nextQ()}
+const gain=()=>Math.round(32.3*CM[S.age]*(1+.1*Math.min(S.combo,10)));
 function answer(a){
  if(!S||!S.run||S.pause||S.lock||!cur)return;S.lock=true;S.total++;
  const fb=$("fb");
  if(a===cur[1]){S.right++;S.combo++;S.best=Math.max(S.best,S.combo);
-  const g=Math.round(38*CM[S.age]*(1+.1*Math.min(S.combo,10)));S.gold+=g;S.exp+=Math.round(60+Math.min(S.combo,10)*8);
+  const g=gain();S.gold+=g;S.exp+=Math.round(60+Math.min(S.combo,10)*8);
   S.score+=Math.round(100*(1+.1*Math.min(S.combo,10)));
   if(!S.sp){S.spc++;if(S.spc>=SP_EVERY){S.sp=1;S.spc=0;S.fx.push({k:"txt",x:W/2,y:120,t:2,s:"판례 폭격 충전!",big:1})}}
   fb.className="fb ok";fb.textContent=`정답! +${g} 금화${S.combo>1?` · ${S.combo}연속`:""}${cur[3]?" — "+cur[3]:""}`;queueNext(cur[3]?1600:800)}
- else{S.combo=0;S.wrong.push({q:cur,my:a});fb.className="fb no";fb.textContent=`오답 (정답 ${cur[1]}) — ${cur[3]||"지문이 판례의 판시 내용 그대로입니다."}`;queueNext(7000,true)}
+ else{S.combo++;const lost=Math.min(Math.floor(S.gold),Math.round(gain()/2));S.combo=0;S.gold-=lost;S.wrong.push({q:cur,my:a});spawn(1,2);S.fx.push({k:"txt",x:W*.75,y:130,t:1.8,s:"오답! 적 중장 병사 지원"});fb.className="fb no";fb.textContent=`오답 (정답 ${cur[1]}) · -${lost} 금화 · 적 지원군 출격 — ${cur[3]||"지문이 판례의 판시 내용 그대로입니다."}`;queueNext(7000,true)}
  ui();
 }
 function spawn(side,type){
