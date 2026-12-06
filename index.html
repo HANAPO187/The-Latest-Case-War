@@ -209,7 +209,7 @@ function newGame(){
 function nextQ(){if(!S||!S.run)return;if(qi>=qList.length){qList=shuffle(pool(mode).slice());qi=0}cur=qList[qi++];$("q").textContent=cur[2];$("cite").textContent=`${cur[4]} · ${srcOf(cur)}`;$("fb").textContent="";$("fb").className="fb";S.lock=false;ui()}
 let nextT=0;function queueNext(ms,wait){clearTimeout(nextT);S.waitNext=!!wait;$("nextBtn").classList.toggle("hide",!wait);nextT=setTimeout(goNext,ms)}
 function goNext(){clearTimeout(nextT);if(!S)return;S.waitNext=false;$("nextBtn").classList.add("hide");nextQ()}
-const gain=()=>Math.round(32.3*CM[S.age]*(1+.1*Math.min(S.combo,10)));
+const gain=()=>Math.round(27.46*CM[S.age]*(1+.1*Math.min(S.combo,10)));
 function answer(a){
  if(!S||!S.run||S.pause||S.lock||!cur)return;S.lock=true;S.total++;
  const fb=$("fb");
@@ -237,7 +237,7 @@ function step(dt){
  if(S.t>80*S.diff&&S.eTur<0)S.eTur=S.eAge;
  if(!S.rage&&S.eAge<=1&&S.eHp<=BHP*.5){S.rage=30;S.fx.push({k:"txt",x:W*.72,y:120,t:2.4,s:"적 총동원령! 30초간 병력 증원",big:1})}
  if(S.rage>0)S.rage-=dt;
- S.spawnT-=dt*(S.rage>0?1.5:1);if(S.spawnT<=0){const r=Math.random();spawn(1,r<.55?0:r<.85?1:2);S.spawnT=(7-Math.min(3,S.t/140))*S.diff*(.7+Math.random()*.6)}
+ S.spawnT-=dt*1.2*(S.rage>0?1.5:1);if(S.spawnT<=0){const r=Math.random();spawn(1,r<.55?0:r<.85?1:2);S.spawnT=(7-Math.min(3,S.t/140))*S.diff*(.7+Math.random()*.6)}
  const U=S.units;
  for(const u of U){
   u.cd-=dt;u.atk=Math.max(0,u.atk-dt*3);u.hit=Math.max(0,u.hit-dt*4);const dir=u.side?-1:1;
