@@ -187,6 +187,45 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;text-wrap:balance;mar
 .who.hit{animation:recoil .6s}
 @keyframes recoil{30%{transform:translate(14px,-6px) rotate(4deg);filter:brightness(1.6) saturate(0)}}
 .dlg.loud{animation:shk .4s}.dlg.loud p{font-weight:700}
+/* 변론 공방 패널 */
+.act{margin-top:12px;background:var(--paper);color:#1b1b1b;border-radius:16px;padding:18px 20px;border-top:6px solid #1f5c52;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:tcin .3s ease-out}
+.act.cross{border-top-color:#b9925a}
+.act .lab{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#1f5c52;font-weight:700}
+.act .q{font-family:"Gowun Batang",serif;font-size:clamp(17px,2vw,20px);line-height:1.6;margin:8px 0 14px;font-weight:700}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;border:2px solid #d9d1c1;background:#fff;color:#1b1b1b;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.6;min-height:48px}
+.opts button:hover,.opts button:focus-visible{border-color:#1f5c52;background:#f2f8f6}
+.opts button b{font-family:"Black Han Sans";color:#1f5c52;margin-right:6px}
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.ev{border:2px solid #d9d1c1;border-radius:12px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ev .k{font-family:"Black Han Sans";font-size:13px;color:#7a2a1f;letter-spacing:.03em}
+.ev .t{font-weight:700;font-size:15px;line-height:1.4}
+.ev .b{display:flex;gap:6px;margin-top:auto}
+.ev .b button{flex:1;border-radius:9px;min-height:38px;font-size:14px;border:1px solid #cfc6b4;background:#fff;color:#1b1b1b}
+.ev .b button.pr{background:#e0442f;color:#fff;border-color:#e0442f;font-weight:700}
+.ev.opp{background:#fbf3f1}
+@media(max-width:600px){.evs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ev{padding:8px 9px;gap:6px}.ev .t{font-size:14px}.ev .b button{min-height:36px;font-size:13px}.act{padding:14px}.stm li{padding:10px}}
+.stm{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stm li{border:2px solid #e3dccd;border-radius:12px;padding:12px 14px;background:#fffdf8}
+.stm li.sel{border-color:#e0442f;background:#fff4f1}
+.stm .n{font-family:"Black Han Sans";color:#b9925a;margin-right:6px}
+.stm .tx{font-size:15.5px;line-height:1.65}
+.stm .b{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.stm .b button{border-radius:9px;min-height:40px;padding:6px 14px;font-size:14px;font-weight:700;border:1px solid #cfc6b4;background:#fff;color:#1b1b1b}
+.stm .b button.pr{background:#e0442f;color:#fff;border-color:#e0442f}
+.stm .pick{margin-top:12px}
+.dlg .nm.w{background:#8a6a2f}
+#c-wit,.wstand{display:none}
+.stage.witness #c-wit,.stage.witness .wstand{display:inline}
+.docv{position:fixed;inset:0;z-index:60;background:rgba(5,10,9,.78);display:grid;place-items:center;padding:16px;animation:tcin .25s ease-out}
+.docp{background:#fffdf6;color:#1b1b1b;width:min(620px,100%);max-height:88vh;overflow:auto;border-radius:6px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6);border-top:10px solid #b9925a;transform:rotate(-.4deg)}
+.docp .dk{font-family:"Black Han Sans";color:#7a2a1f;letter-spacing:.06em;font-size:14px}
+.docp h3{margin:4px 0 14px;font-family:"Gowun Batang",serif;font-size:24px}
+.docp pre{white-space:pre-wrap;font-family:"Gowun Batang",serif;font-size:16px;line-height:1.85;margin:0;background:repeating-linear-gradient(#fffdf6 0 29px,#efe8d6 29px 30px);padding:2px 0}
+.docp .go{display:flex;justify-content:flex-end;margin-top:16px}
+.evlist details{border:1px solid #e3dccd;border-radius:10px;padding:8px 12px;margin-bottom:8px;background:#fff}
+.evlist summary{cursor:pointer;font-weight:700}
+.evlist pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7;margin:8px 0 0}
 .judge-card.danger{border-top-color:#ff2d1a;animation:shk .4s}
 .judge-card.danger .timer i{background:#ff2d1a}
 .jtools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -218,8 +257,15 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;text-wrap:balance;mar
     <div class="ox"><button class="o" id="bO">O <small>맞다</small></button><button class="x" id="bX">X <small>틀리다</small></button></div>
     <div class="jtools"><button id="jFacts">사실관계 다시 보기 (시간 정지)</button><span class="kbd" style="margin:0">키보드 O / X · 15초 안에 맞히면 속결 보너스 · 시간이 다 되면 오답 처리</span></div>
   </div>
+  <div class="act hide" id="act" aria-live="polite">
+    <div class="lab"><span id="aLab">변론</span><span id="aHint"></span></div>
+    <div class="q" id="aQ"></div>
+    <div id="aBody"></div>
+    <div class="jtools"><button id="aFacts">사건기록 보기</button><span class="kbd" style="margin:0">틀린 주장·증거를 내면 점수가 깎이고, 두 번 틀리면 신뢰도를 잃는다</span></div>
+  </div>
   <div class="expl hide" id="expl"></div>
 </main>
+<div class="docv hide" id="docv" role="dialog" aria-modal="true" aria-label="증거 서류"><article class="docp"><div class="dk" id="dvK"></div><h3 id="dvT"></h3><pre id="dvB"></pre><div class="go"><button class="btn" id="dvX">확인</button></div></article></div>
 <button class="facttab hide" id="factTab" aria-label="사실관계 보기">사실관계</button>
 
 <!-- ───────── CASE FILE DRAWER ───────── -->
@@ -251,7 +297,7 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;text-wrap:balance;mar
 .grade{display:flex;align-items:center;gap:18px}
 .grade .g{font-family:"Black Han Sans";font-size:76px;line-height:1;color:#ffd25a}
 .grade .r{font-size:20px;font-weight:900}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}@media(max-width:600px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kv div{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}
 .kv b{display:block;font-family:"Black Han Sans";font-size:24px}
 .kv span{font-size:12px;color:var(--mute)}
@@ -309,14 +355,19 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
   <div class="box"><ol>
     <li><b>수임</b> — 사건을 고르면 사실관계 갈래(루트), 쟁점 조합, 등장인물 이름이 무작위로 정해진다. 상단 <b>사건기록</b>에서 언제든 사실관계와 증거목록을 다시 볼 수 있다.</li>
     <li><b>절차</b> — 화면 위 진행 바에 지금이 민사소송의 어느 단계인지(수임 → 소 제기 → 송달·답변서 → 변론준비 → 변론기일 → 증거조사 → 변론종결 → 판결 선고 → 상소) 표시된다. 단계가 바뀔 때마다 그 단계의 의미와 조문이 나온다.</li>
-    <li><b>진행</b> — 상담실과 법정에서 대화가 이어지다 법적 쟁점이 터지면 <b>판단 카드</b>가 뜬다. 지문이 법리상 맞으면 O, 틀리면 X. 지문에는 판례를 비튼 함정이 섞여 있다.</li>
+    <li><b>변론 공방</b> — 법정에서는 양쪽 대리인이 날짜·금액·서류를 들어 주장하고 반박한다. 당신의 차례가 오면 셋 중 하나를 고른다.
+      <br>· <b>주장 선택</b>: 청구원인·항변·재항변 가운데 지금 해야 할 주장을 고른다.
+      <br>· <b>증거 제시</b>: 사건기록에서 상대 주장을 깨뜨릴 서증을 골라 「제시!」한다. 「보기」로 서류 원문을 읽을 수 있다.
+      <br>· <b>반대신문</b>: 증인이 증언하면 진술마다 「추궁하기」로 더 캐묻고, 모순된 진술을 찾아 그 진술에 증거를 들이댄다.
+      <br>엉뚱한 주장·증거를 내면 점수가 깎이고, 같은 공방에서 두 번 틀리면 신뢰도를 잃는다.</li>
+    <li><b>판단 카드</b> — 공방 끝에 법적 쟁점이 터지면 O/X 판단 카드가 뜬다. 지문이 법리상 맞으면 O, 틀리면 X. 지문에는 판례를 비튼 함정이 섞여 있다.</li>
     <li><b>제한시간</b> — 판단은 25초 안에. 8초가 남으면 경고음이 울리고, 시간이 다 되면 오답으로 처리된다. 공부할 때는 상단 「제한시간」을 끄면 된다.</li>
     <li><b>사실관계</b> — 화면 오른쪽 빨간 「사실관계」 탭(또는 판단 카드의 버튼)을 누르면 사실관계·시간순 정리·당사자·진행 기록을 볼 수 있다. 판단 중에 열면 시간이 멈춘다.</li>
     <li><b>법적 효과</b> — 오답이면 그 판단대로 소송이 흘러간다. 재항변 사실을 주장하지 못하면 변론주의에 따라 청구가 기각되고, 제척기간을 넘기면 소가 각하된다. 이런 치명적 오답은 즉시 판결로 넘어간다.</li>
     <li><b>신뢰도(저울 5개)</b> — 가벼운 오답은 신뢰도를 깎는다. 0이 되면 의뢰인이 당신을 해임한다.</li>
     <li><b>판결</b> — 끝까지 가면 주문이 선고된다(전부인용·일부인용·전부기각·각하). 원고 과실이 있는 사건처럼 최선을 다해도 일부인용이 정답인 경우가 있다. 성적은 「이 사건에서 얻을 수 있는 최선의 결론」과 비교해 매긴다.</li>
   </ol></div>
-  <div class="box"><b>점수</b> — 정답 100점, 연속 정답 보너스(최대 +100), 15초 안에 맞히면 속결 +30. 판결 후 남은 신뢰도 1개당 +40, 최선의 결론을 지키면 +300. 치명적 오답으로 끝나면 보너스 없음.<br><b>등급</b> — S: 전부 정답 + 최선의 결론 / A: 정답률 85% 이상 / B: 70% 이상 / C: 50% 이상 / D: 그 밖.</div>
+  <div class="box"><b>점수</b> — 공방을 한 번에 성공하면 주장 선택 60점·증거 제시 100점·반대신문 150점(두 번째 이후 성공은 4분의 1), 틀릴 때마다 −40점. O/X 정답 100점, 연속 정답 보너스(최대 +100), 15초 안에 맞히면 속결 +30. 판결 후 남은 신뢰도 1개당 +40, 최선의 결론을 지키면 +300. 치명적 오답으로 끝나면 보너스 없음.<br><b>등급</b> — S: 전부 정답 + 최선의 결론 / A: 정답률 85% 이상 / B: 70% 이상 / C: 50% 이상 / D: 그 밖.</div>
   <div class="box"><b>교재 표시</b> — [민소] 정연석 The Basic 민사소송법(2026.05) · [민법] 로스쿨 민법의 정석(9판) · [최판] 최신 2.5개년 민사판례 총정리(26.09). 쪽수는 교재 인쇄 쪽 기준.<br>게임 진행을 위해 지연손해금 정산·변제충당 등 일부 계산은 단순화했다. 법리 판단 지문과 해설은 교재 서술과 판례를 기준으로 했다.</div>
 </main>
 
@@ -326,6 +377,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../firebase-config.js"></script>
 <script src="cases.js"></script>
+<script src="debates.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -395,6 +447,8 @@ function courtSVG(side){
   ${person({id:'c-judge',x:480,y:96,skin:'#e9c3a0',hair:'#3a3a3a',robe:'#111',glasses:1,s:.95})}
   <rect x="250" y="182" width="460" height="70" rx="6" fill="url(#bench)"/><rect x="250" y="182" width="460" height="10" fill="#9b6a4c"/>
   <rect x="440" y="200" width="80" height="26" rx="3" fill="#1a1a1a"/><text x="480" y="218" text-anchor="middle" font-size="14" fill="#e9d3a6" font-family="Gowun Batang">재 판 장</text>
+  ${person({id:'c-wit',x:480,y:226,skin:'#efc8a8',hair:'#5a4636',suit:'#8a6a2f',tie:'#f4e6cc',s:.8})}
+  <g class="wstand"><rect x="420" y="300" width="120" height="58" rx="6" fill="#5a3826"/><rect x="420" y="300" width="120" height="8" fill="#8a5c40"/><text x="480" y="338" text-anchor="middle" font-size="14" fill="#f4e6cc" font-family="Gowun Batang">증 인 석</text></g>
   ${person({id:'c-client',x:meX+(side==='원고'?-120:120),y:208,skin:'#f1cfb2',hair:'#2b1d14',suit:'#7d8b6a',tie:'#7d8b6a',s:.78,frown:1})}
   ${person({id:'c-me',x:meX,y:212,skin:'#f0c9a6',hair:'#1b1410',suit:'#1f3d6b',tie:'#e0442f',s:.95,hairPath:'M-27 10 C-30 -24 28 -26 27 4 C18 -10 -2 -12 -27 10Z'})}
   ${person({id:'c-opp',x:oppX,y:212,skin:'#e8bf9c',hair:'#4b3a2a',suit:'#4a4d55',tie:'#2a6f8f',s:.95,flip:1,glasses:1})}
@@ -450,17 +504,27 @@ function startCase(id,opt={}){
   const nm=shuffle(NAMES); const N={}; ROLEKEYS.forEach((k,i)=>N[k]=nm[i]); N.Co=pick(['한빛운수(주)','새솔택시(주)','동방교통(주)']);
   const R3=String(100+Math.floor(Math.random()*900));
   const seq=[]; const flags=JSON.parse(JSON.stringify(c.flags)); Object.assign(flags,(c.trackInit||{})[tr]||{});
+  const DBT=(window.DEBATES||{})[c.id]||[]; const okT=d=>!d.tracks||d.tracks.includes(tr);
+  const pushDeb=(d,st)=>seq.push({st,deb:1,it:{id:'deb'+seq.length,talk:1,scene:d.scene,when:d.when}});
+  const debAt=(key,val)=>DBT.filter(d=>okT(d)&&d[key]===val);
   c.stages.forEach(st=>{
+    DBT.filter(d=>okT(d)&&d.newStage&&d.beforeStage===st.phase).forEach(d=>pushDeb(d,d.newStage));
+    DBT.filter(d=>okT(d)&&d.stage===st.phase&&d.pos==='start').forEach(d=>pushDeb(d,st));
     const its=st.items.filter(it=>!it.tracks||it.tracks.includes(tr));
     const groups={}; its.forEach(it=>{if(it.pick)(groups[it.pick]=groups[it.pick]||[]).push(it)});
     const chosen={}; Object.keys(groups).forEach(g=>chosen[g]=pick(groups[g]));
-    its.forEach(it=>{if(it.pick&&chosen[it.pick]!==it)return; if(it.init)Object.assign(flags,it.init); seq.push({st,it});});
+    its.forEach(it=>{if(it.pick&&chosen[it.pick]!==it)return; if(it.init)Object.assign(flags,it.init);
+      debAt('before',it.id).forEach(d=>pushDeb(d,st)); seq.push({st,it}); debAt('after',it.id).forEach(d=>pushDeb(d,st));});
+    DBT.filter(d=>okT(d)&&d.stage===st.phase&&d.pos==='end').forEach(d=>pushDeb(d,st));
   });
   const ideal=JSON.parse(JSON.stringify(flags)); seq.forEach(({it})=>{if(it.right&&it.right.set)Object.assign(ideal,it.right.set)});
-  RUN={c,tr,N,R3,seq,i:0,flags,ideal,hp:5,score:0,streak:0,answers:[],done:false,fatal:null,practice:false,t0:0,proc:-1,hearing:0,opened:false,sentenced:false};
+  RUN={c,tr,N,R3,seq,i:0,flags,ideal,hp:5,score:0,streak:0,answers:[],done:false,fatal:null,practice:false,t0:0,proc:-1,hearing:0,opened:false,sentenced:false,
+    qTotal:seq.filter(s=>!s.deb).length,deb:{n:0,first:0},dst:new Map(),wit:null};
+  RUN.docs=(window.DOCS||{})[c.id]?(window.DOCS[c.id]).filter(d=>!d.tr||d.tr.includes(tr)):[];
+  RUN.known=new Set(RUN.docs.filter(d=>!d.opp).map(d=>d.id));
   $('#gTitle').textContent=`사건 ${c.no} · ${c.title}`;
   show('game'); renderHUD(); renderProg(); renderProc(-1);
-  const intro=[['narr',`[${c.tracks[tr].label}] ${fill(c.tracks[tr].facts[0])}`],...c.tracks[tr].facts.slice(1).map(f=>['narr',fill(f)]),['me',c.side==='원고'?`${N.P} 님의 사건을 맡았다. 원고 대리인으로서 끝까지 간다. 사실관계는 오른쪽 「사실관계」 탭에서 언제든 다시 볼 수 있다.`:`${N.D} 님이 소장을 받았다. 피고 대리인으로서 지켜낸다. 사실관계는 오른쪽 「사실관계」 탭에서 언제든 다시 볼 수 있다.`]];
+  const intro=[['narr',`[${c.tracks[tr].label}] ${fill(c.tracks[tr].facts[0])}`],...c.tracks[tr].facts.slice(1).map(f=>['narr',fill(f)]),['me',c.side==='원고'?`${N.P} 님의 사건을 맡았다. 원고 대리인으로서 끝까지 간다. 사실관계와 증거 원문은 오른쪽 「사실관계」 탭에서 언제든 다시 볼 수 있다.`:`${N.D} 님이 소장을 받았다. 피고 대리인으로서 지켜낸다. 사실관계와 증거 원문은 오른쪽 「사실관계」 탭에서 언제든 다시 볼 수 있다.`]];
   titleCard(0,()=>playLines(intro,'office',()=>nextItem()));
 }
 /* ───── 민사소송 절차 단계 ───── */
@@ -534,31 +598,136 @@ function setScene(place){
   $('#sceneBox').innerHTML=place==='court'?courtSVG(RUN.c.side):officeSVG();
 }
 function speakerOn(who){document.querySelectorAll('#sceneBox .who').forEach(g=>g.classList.toggle('on',g.id==='c-'+who));}
-function speakerName(who){const c=RUN.c;return {judge:'재판장',opp:c.side==='원고'?'피고 대리인':'원고 대리인',me:`나 (${c.side} 대리인)`,client:'의뢰인 '+(c.side==='원고'?RUN.N.P:RUN.N.D),narr:'사건 기록'}[who]||who}
+function speakerName(who){const c=RUN.c;return {judge:'재판장',opp:c.side==='원고'?'피고 대리인':'원고 대리인',me:`나 (${c.side} 대리인)`,client:'의뢰인 '+(c.side==='원고'?RUN.N.P:RUN.N.D),narr:'사건 기록',w:RUN.wit?`${RUN.wit.n} (${RUN.wit.l})`:'증인'}[who]||who}
 let typing=null; playLines.id=0;
 function playLines(lines,place,done){
-  setScene(place); $('#dlg').classList.remove('hide');$('#jCard').classList.add('hide');$('#expl').classList.add('hide');
-  let k=0; const myId=++playLines.id, myRun=RUN;
-  const done0=done; done=()=>{if(myId!==playLines.id||myRun!==RUN)return; playLines.id++; done0()};
+  setScene(place); $('#dlg').classList.remove('hide');$('#jCard').classList.add('hide');$('#expl').classList.add('hide');$('#act').classList.add('hide');
+  const Q=lines.slice(); let k=0; const myId=++playLines.id, myRun=RUN;
+  const alive=()=>myId===playLines.id&&myRun===RUN;
+  const done0=done; done=()=>{if(!alive())return; playLines.id++; done0()};
+  const ins=arr=>Q.splice(k,0,...arr);
   const step=()=>{
-    if(k>=lines.length){done();return}
-    const [who,t]=lines[k++]; const txt=fill(t);
-    speakerOn(who==='narr'?'':who);
-    const loud=/[!！]/.test(txt)&&who!=='narr'; const dl=$('#dlg'); dl.classList.toggle('loud',false); if(loud){void dl.offsetWidth;dl.classList.add('loud'); if(who==='opp'||who==='judge')sfx('step');}
+    if(!alive())return;
+    if(k>=Q.length){done();return}
+    const L=Q[k++], kind=L[0];
+    if(kind==='if'){ins(cond(L[1])?(L[2]||[]):(L[3]||[]));return step();}
+    if(kind==='doc'){$('#dlg').classList.add('hide');return showDoc(L[1],()=>{if(alive()){$('#dlg').classList.remove('hide');step()}},true);}
+    if(kind==='oath'){RUN.wit={n:fill(L[1]),l:fill(L[2])};$('#stage').classList.add('witness');$('#dlg').classList.add('hide');
+      ins([['narr',`${RUN.wit.l} ${jo(RUN.wit.n,'이')} 증언대에 선다. 「양심에 따라 숨김과 보탬이 없이 사실 그대로 말하고, 거짓말을 하면 제재를 받기로 맹세합니다.」`]]);
+      return cutin(/당사자신문/.test(L[2])?'당사자 신문':'증인 선서',()=>{if(alive()){$('#dlg').classList.remove('hide');step()}});}
+    if(kind==='obj'){const side=(L[1]==='me')===(RUN.c.side==='원고')?'l':'r';burst(L[2],side,L[1]==='me'?'#1f6f5c':'#a8321f');sfx('cut');flash('w');shake($('#stage'));speakerOn(L[1]);
+      if(L[1]==='opp'){}else{const o=document.getElementById('c-opp');if(o){o.classList.remove('hit');void o.getBoundingClientRect();o.classList.add('hit')}}
+      return setTimeout(()=>{if(alive())step()},850);}
+    if(kind==='fired'){$('#dlg').classList.add('hide');stamp(false,'해임');sfx('gavel');return setTimeout(()=>{if(RUN===myRun){RUN.sentenced=true;finish()}},1600);}
+    if(kind==='ask'||kind==='show'||kind==='cross'){$('#dlg').classList.add('hide');return interact(kind,L[1],ins,()=>{if(alive()){$('#act').classList.add('hide');$('#dlg').classList.remove('hide');step()}},alive);}
+    const who=kind, t=L[1]; const txt=fill(t);
+    speakerOn(who==='narr'?'':who==='w'?'wit':who);
+    const loud=/[!！]/.test(txt)&&who!=='narr'; const dl=$('#dlg'); dl.classList.toggle('loud',false); if(loud){void dl.offsetWidth;dl.classList.add('loud'); if(who==='opp'||who==='judge'||who==='w')sfx('step');}
     const nmEl=$('#dName'); nmEl.textContent=speakerName(who); nmEl.className='nm '+who;
     const p=$('#dText'); p.textContent=''; let n=0; clearInterval(typing);
     typing=setInterval(()=>{n+=2;p.textContent=txt.slice(0,n);if(n>=txt.length){clearInterval(typing);typing=null}},16);
     $('#dlg').onclick=adv; $('#dlg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();adv()}};
-    function adv(){if(myId!==playLines.id||myRun!==RUN)return;if(typing){clearInterval(typing);typing=null;p.textContent=txt;return}step()}
+    function adv(){if(!alive())return;if(typing){clearInterval(typing);typing=null;p.textContent=txt;return}step()}
   };
   step(); $('#dlg').focus({preventScroll:true});
+}
+/* ───── 변론 공방: 조건 · 증거 · 주장 선택 · 증거 제시 · 반대신문 ───── */
+function cond(s){if(!RUN)return false;if(s.startsWith('tr='))return RUN.tr===s.slice(3);const neg=s[0]==='!';const v=!!RUN.flags[neg?s.slice(1):s];return neg?!v:v}
+function docOf(id){return RUN.docs.find(d=>d.id===id)}
+function docKey(id){const m=String(id).match(/^(갑|을)(\d+)$/);return m?`${m[1]} 제${m[2]}호증`:id}
+function docBody(d){return fill(typeof d.d==='function'?d.d(RUN):d.d)}
+function endWitness(){RUN.wit=null;$('#stage').classList.remove('witness')}
+function showDoc(id,cb,submit){
+  const d=docOf(id); if(!d){cb();return}
+  const wasNew=!RUN.known.has(id); RUN.known.add(id);
+  const party=id.startsWith('갑')?'원고':'피고', mine=party===RUN.c.side;
+  $('#dvK').textContent=`${docKey(id)}${submit?(mine?' · 우리 측 증거':` · ${party} 측 제출`):''}${submit&&wasNew&&!mine?' — 사건기록에 추가됨':''}`;
+  $('#dvT').textContent=fill(d.t); $('#dvB').textContent=docBody(d);
+  const v=$('#docv'); v.classList.remove('hide'); sfx('step');
+  const close=()=>{v.classList.add('hide');v.onclick=null;document.removeEventListener('keydown',kd);cb()};
+  const kd=e=>{if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();close()}};
+  $('#dvX').onclick=e=>{e.stopPropagation();close()}; v.onclick=e=>{if(e.target===v)close()};
+  document.addEventListener('keydown',kd); $('#dvX').focus({preventScroll:true});
+}
+function dstate(spec){let s=RUN.dst.get(spec);if(!s){s={miss:0,hp:0,gone:new Set()};RUN.dst.set(spec,s)}return s}
+function debHit(stt,pts){
+  RUN.deb.n++; let gain=0;
+  if(!RUN.practice){if(stt.miss===0){RUN.deb.first++;RUN.streak++;gain=pts;}else gain=Math.round(pts/4);RUN.score+=gain;}
+  sfx('ok'); flash('w'); renderHUD(gain);
+}
+function debMiss(stt){
+  RUN.streak=0; stt.miss++; sfx('bad'); flash('r'); shake($('#stage'));
+  if(!RUN.practice)RUN.score=Math.max(0,RUN.score-40);
+  const extra=[];
+  if(stt.miss>=2&&!stt.hp&&!RUN.practice){stt.hp=1;RUN.hp--;
+    setTimeout(()=>{const hs=$('#hearts').querySelectorAll('svg');const h=hs[Math.max(0,RUN.hp)];if(h)h.classList.add('brk')},50);
+    extra.push(['judge','대리인! 지금 무엇을 다투고 있는지 정리하고 말씀하십시오. (신뢰도 −1)']);
+    if(RUN.hp<=0){RUN.fatal={v:'소송대리 종료(해임)',r:'법정 공방에서 엉뚱한 주장과 증거를 거듭 내 재판부와 의뢰인의 신뢰를 모두 잃었다.'};RUN.fatalAt=RUN.seq.slice(0,RUN.i+1).filter(s=>!s.deb).length-1;extra.push(['client','…변호사님, 그만하시죠. 다른 변호사를 알아보겠습니다.'])}
+  }
+  renderHUD(); return extra;
+}
+function actOpen(lab,q,cls){const a=$('#act');a.className='act'+(cls?' '+cls:'');$('#aLab').textContent=lab;$('#aQ').textContent=q;$('#aHint').textContent='';a.scrollIntoView({behavior:'smooth',block:'nearest'});speakerOn('me')}
+function evGrid(onPick,note){
+  const mineP=RUN.c.side==='원고'?'갑':'을'; const list=RUN.docs.filter(d=>RUN.known.has(d.id)).sort((x,y)=>(x.id[0]===mineP?0:1)-(y.id[0]===mineP?0:1)||(+x.id.slice(1))-(+y.id.slice(1)));
+  const seen=new Set();const uniq=list.filter(d=>{if(seen.has(d.id))return false;seen.add(d.id);return true});
+  const box=document.createElement('div');box.className='evs';
+  box.innerHTML=uniq.map(d=>{const mine=(d.id.startsWith('갑')?'원고':'피고')===RUN.c.side;return `<div class="ev ${mine?'':'opp'}"><span class="k">${esc(docKey(d.id))}${mine?'':' · 상대 제출'}</span><span class="t">${esc(fill(d.t))}</span><span class="b"><button data-v="${esc(d.id)}">보기</button><button class="pr" data-p="${esc(d.id)}">${note||'제시!'}</button></span></div>`}).join('');
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)showDoc(b.dataset.v,()=>{},false);if(b.dataset.p)onPick(b.dataset.p)};
+  return box;
+}
+function interact(kind,spec,ins,cont,alive){
+  const stt=dstate(spec); const myRun=RUN;
+  RUN.curAct={kind,spec,stt};
+  const resume=()=>{if(alive())interact(kind,spec,ins,cont,alive)};
+  const after=(lines,ok)=>{ if(RUN!==myRun||!alive())return;
+    if(!ok&&RUN.fatal&&/해임/.test(RUN.fatal.v)&&!RUN.practice){ins([...lines.filter(l=>!['ask','show','cross'].includes(l[0])),['narr','— 의뢰인이 위임을 해지했다. 사건에서 손을 뗀다.'],['fired']]);}
+    else ins(lines);
+    cont(); };
+  if(kind==='ask'){
+    actOpen('주장 선택 — 무엇을 주장할까?',fill(spec.q));
+    if(!stt.order)stt.order=shuffle(spec.o.map((_,i)=>i));
+    const body=$('#aBody'); body.innerHTML=`<div class="opts">${stt.order.filter(i=>!stt.gone.has(i)).map((i,n)=>`<button data-i="${i}"><b>${'ABC'[n]||n+1}</b>${esc(fill(spec.o[i].t))}</button>`).join('')}</div>`;
+    body.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=spec.o[+b.dataset.i];
+      if(o.ok){debHit(stt,60);burst('바로 이겁니다!',RUN.c.side==='원고'?'l':'r','#1f6f5c');after(o.r||[],true);}
+      else{stt.gone.add(+b.dataset.i);const ex=debMiss(stt);after([...(o.r||[]),...ex,['narr','— 다시 생각해 보자.'],['ask',spec]],false);}};
+    body.querySelector('button').focus({preventScroll:true});
+    return;
+  }
+  if(kind==='show'){
+    actOpen('증거 제시 — 사건기록에서 고르라',fill(spec.q));
+    const body=$('#aBody'); body.innerHTML=''; body.appendChild(evGrid(id=>{
+      if(spec.a.includes(id)){debHit(stt,100);after(spec.r||[],true);}
+      else{const ex=debMiss(stt);after([...(spec.ng&&stt.miss===1?spec.ng:[['opp',`${docKey(id)}요? 그 서류가 지금 쟁점과 무슨 관계가 있습니까?`],['judge','대리인, 지금 쟁점에 맞는 증거를 내십시오.']]),...ex,['show',spec]],false);}
+    }));
+    $('#aHint').textContent='「보기」로 서류 내용을 확인할 수 있다';
+    return;
+  }
+  if(kind==='cross'){
+    const w=RUN.wit||{n:'증인',l:''};
+    if(!stt.heard){stt.heard=true;
+      const lines=[['narr',`— 증언 개시: ${fill(spec.title)}`],...spec.s.map(x=>['w',x.t]),['judge',`${RUN.c.side} 대리인, 반대신문 하십시오.`],['cross',spec]];
+      $('#act').classList.add('hide');$('#dlg').classList.remove('hide');ins(lines);sfx('gavel');return cont();}
+    actOpen(`반대신문 — ${w.n} (${w.l})`,'증언 중 모순된 곳을 찾아라. 「추궁」으로 더 캐묻고, 모순이 보이면 그 진술에 증거를 들이대라.','cross');
+    const body=$('#aBody');
+    body.innerHTML=`<ol class="stm">${spec.s.map((x,i)=>`<li data-i="${i}"><span class="n">진술 ${i+1}</span><span class="tx">${esc(fill(x.t))}</span><div class="b"><button data-k="p">추궁하기</button><button class="pr" data-k="e">증거를 들이댄다</button></div></li>`).join('')}</ol>`;
+    body.querySelector('.stm').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.k)return;const li=b.closest('li');const i=+li.dataset.i;const x=spec.s[i];
+      if(b.dataset.k==='p'){after([...(x.p||[]),['cross',spec]],true);return;}
+      body.querySelectorAll('li').forEach(l=>{l.classList.toggle('sel',l===li);const pk=l.querySelector('.pick');if(pk)pk.remove()});
+      const pk=document.createElement('div');pk.className='pick';pk.appendChild(evGrid(id=>{
+        if(x.a&&x.a===id){debHit(stt,150);after([],true);}
+        else{const ex=debMiss(stt);after([['obj','opp','이의 있습니다!'],['opp',x.a?`${docKey(id)}으로는 그 진술을 깨뜨릴 수 없습니다!`:'그 진술에는 아무 모순도 없습니다! 대리인은 증인을 괴롭히지 마십시오.'],['w','(안도의 한숨을 쉰다)'],...ex,['cross',spec]],false);}
+      },'이 진술에!'));li.appendChild(pk);pk.scrollIntoView({behavior:'smooth',block:'nearest'});};
+    return;
+  }
 }
 function procOf(st){return typeof st.proc==='number'?st.proc:(st.place==='court'?4:0)}
 function nextItem(){
   if(RUN.i>=RUN.seq.length){finish();return}
   const {st,it}=RUN.seq[RUN.i];
-  $('#gPhase').textContent=`${st.phase} · 쟁점 ${RUN.i+1}/${RUN.seq.length}${RUN.practice?' · 연습 모드':''}`;
-  const k=procOf(st), play=()=>playLines(it.scene,st.place,()=>askItem(st,it));
+  if(it.talk&&(RUN.practice||(it.when&&!cond(it.when)))){RUN.i++;return nextItem();}
+  const qn=RUN.seq.slice(0,RUN.i).filter(s=>!s.deb).length+1;
+  $('#gPhase').textContent=it.talk?`${st.phase} · 변론 공방`:`${st.phase} · 쟁점 ${qn}/${RUN.qTotal}${RUN.practice?' · 연습 모드':''}`;
+  const k=procOf(st), play=it.talk?()=>playLines(it.scene,st.place,()=>{endWitness();RUN.i++;renderProg();nextItem();}):()=>playLines(it.scene,st.place,()=>askItem(st,it));
   if(RUN.practice&&RUN.c.title==='쟁점 복습 퀴즈'){RUN.proc=k;renderProc(k);return play();}
   if(k>=8&&!RUN.sentenced&&!RUN.practice){return sentence(()=>titleCard(8,play));}
   if(k!==RUN.proc&&!(k===4&&RUN.proc===4)){
@@ -597,6 +766,7 @@ function askItem(st,it){
   });
 }
 $('#jFacts').onclick=()=>openFile(true);
+$('#aFacts').onclick=()=>openFile();
 document.addEventListener('keydown',e=>{if($('#jCard').classList.contains('hide')||!RUN||!$('#drawer').classList.contains('hide'))return;const k=e.key.toLowerCase();if(k==='o'||k==='ㅐ')answer('O');if(k==='x'||k==='ㅌ')answer('X');});
 function answer(v){
   if($('#jCard').classList.contains('hide'))return;
@@ -640,7 +810,7 @@ function explain(it,ok,v,fatal,fired){
   ${fxText}
   <h4>해설</h4><p>${esc(fill(it.why))}</p>
   <h4>근거</h4><div class="lawrow"><span>${esc(it.law)}</span><span>${esc(it.ref)}</span></div>
-  <div class="go">${fatal||fired?`<button class="btn" id="toVerdict">판결 선고로</button>`:`<button class="btn" id="cont">${RUN.i+1>=RUN.seq.length?(RUN.practice?'복습 결과 보기':'판결 선고로'):'계속'}</button>`}</div>`;
+  <div class="go">${fatal||fired?`<button class="btn" id="toVerdict">판결 선고로</button>`:`<button class="btn" id="cont">${!RUN.seq.slice(RUN.i+1).some(s=>!s.deb)?(RUN.practice?'복습 결과 보기':'다음으로'):'계속'}</button>`}</div>`;
   ex.scrollIntoView({behavior:'smooth',block:'nearest'});
   if(fatal||fired){RUN.fatal=fatal?it.wrong.fatal:{v:'소송대리 종료(해임)',r:'재판부와 의뢰인의 신뢰를 모두 잃어 해임되었다.'};RUN.fatalAt=RUN.i; $('#toVerdict').onclick=()=>finish(); $('#toVerdict').focus({preventScroll:true});}
   else {$('#cont').onclick=()=>{RUN.i++;nextItem()}; $('#cont').focus({preventScroll:true});}
@@ -651,7 +821,7 @@ function renderHUD(gain){
   $('#hearts').setAttribute('aria-label',`신뢰도 ${Math.max(0,RUN.hp)}/5`);
   $('#score').innerHTML=RUN.practice?'<span style="font-size:15px">연습</span>':RUN.score.toLocaleString()+(gain?`<span class="pop">+${gain}</span>`:'');
 }
-function renderProg(){$('#prog').innerHTML=RUN.seq.map((_,i)=>{const a=RUN.answers[i];return `<i class="${a?(a.ok?'d':'x'):(i===RUN.i?'c':'')}"></i>`}).join('')}
+function renderProg(){let j=-1;const cur=RUN.seq.slice(0,RUN.i+1).filter(s=>!s.deb).length-1;const onQ=RUN.seq[RUN.i]&&!RUN.seq[RUN.i].deb;$('#prog').innerHTML=RUN.seq.filter(s=>!s.deb).map(()=>{j++;const a=RUN.answers[j];return `<i class="${a?(a.ok?'d':'x'):(j===cur&&onQ?'c':'')}"></i>`}).join('')}
 let fileTab='facts';
 function timeline(facts){
   const out=[]; const re=/(\d{4})\. ?(\d{1,2})\.(?: ?(\d{1,2})\.)?/g;
@@ -662,11 +832,13 @@ function timeline(facts){
 function renderFile(){
   const c=RUN.c,tr=RUN.tr; const facts=(c.tracks[tr]||{facts:[]}).facts;
   const roles=Object.entries(c.roles).map(([k,v])=>`<span>${esc(v)}</span><b>${esc(RUN.N[k])}</b>`).join('');
-  const tabs=[['facts','사실관계'],['time','시간순 정리'],['cast','당사자·증거'],['log','진행 기록']];
+  const tabs=[['facts','사실관계'],['time','시간순 정리'],['ev','증거기록'],['cast','당사자'],['log','진행 기록']];
   let body='';
   if(fileTab==='facts')body=`<ol>${facts.map(f=>`<li style="margin-bottom:8px">${esc(fill(f))}</li>`).join('')}</ol>`;
   if(fileTab==='time')body=`<ul class="tl">${timeline(facts).map(t=>`<li><time>${esc(t.label)}</time>${esc(t.sen)}</li>`).join('')||'<li>날짜 정보가 없다.</li>'}</ul>`;
-  if(fileTab==='cast')body=`<h4>당사자</h4><div class="cast">${roles}</div><h4>증거목록</h4><ul>${c.evidence.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`;
+  if(fileTab==='cast')body=`<h4>당사자</h4><div class="cast">${roles}</div>${RUN.wit?`<h4>지금 증언대</h4><p style="margin:0">${esc(RUN.wit.n)} — ${esc(RUN.wit.l)}</p>`:''}`;
+  if(fileTab==='ev'){const seen=new Set();const list=RUN.docs.filter(d=>RUN.known.has(d.id)&&!seen.has(d.id)&&seen.add(d.id)).sort((x,y)=>x.id<y.id?-1:1);
+    body=list.length?`<p style="color:#555;margin:6px 0 10px;font-size:14px">눌러서 펼치면 서류 원문이 보인다. 상대방이 낸 증거는 법정에 제출된 뒤에 여기 추가된다.</p><div class="evlist">${list.map(d=>`<details><summary>${esc(docKey(d.id))} · ${esc(fill(d.t))}${(d.id.startsWith('갑')?'원고':'피고')===c.side?'':' <span style="color:#a8321f">(상대 제출)</span>'}</summary><pre>${esc(docBody(d))}</pre></details>`).join('')}</div>`:`<ul>${c.evidence.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`;}
   if(fileTab==='log')body=`<ol>${RUN.answers.filter(a=>!a.practice).map(a=>`<li>${a.ok?'○':'✕'} [${esc(a.phase)}] ${esc(a.q.slice(0,60))}…</li>`).join('')||'<li>아직 없음</li>'}</ol>`;
   $('#drawerIn').innerHTML=`<button class="x" id="dx">닫기</button><h2>사건기록</h2><p style="color:#555;margin:4px 0 0">${esc(c.court)} ${esc(fill(c.caseNo))} · ${esc(c.sub)}<br>루트: ${esc((c.tracks[tr]||{}).label||'')} · 현재 단계: ${RUN.proc>=0?STEPS[RUN.proc].n:'-'}</p>
   ${RUN.paused?'<div class="pause">판단 제한시간이 멈춰 있다. 닫으면 다시 흐른다.</div>':''}
@@ -704,7 +876,7 @@ function finish(){
     return sentence(()=>finish());
   }
   RUN.done=true; const c=RUN.c,N=RUN.N;
-  const real=RUN.answers.filter(a=>!a.practice); const right=real.filter(a=>a.ok).length; const total=RUN.seq.length;
+  const real=RUN.answers.filter(a=>!a.practice); const right=real.filter(a=>a.ok).length; const total=RUN.qTotal;
   let out,best=false;
   if(RUN.fatal){
     const v=RUN.fatal.v; const ord = v.includes('각하')?['이 사건 소를 각하한다.','소송비용은 원고가 부담한다.']:v.includes('기각')?['원고의 청구를 기각한다.','소송비용은 원고가 부담한다.']:v.includes('취하')?['(원고의 소 취하로 소송 종료 — 판결 없음)']:['(소송대리인 해임 — 사건에서 손을 뗐다)'];
@@ -736,14 +908,14 @@ function finish(){
   </article>
   <aside class="report">
     <div class="grade"><div class="g">${grade}</div><div><div class="r">${esc(resLabel)}</div><div style="color:var(--mute);font-size:14px">${c.side} 대리인 · 루트 ${esc(c.tracks[RUN.tr].label)}</div></div></div>
-    <div class="kv"><div><b>${finalScore.toLocaleString()}</b><span>최종 점수</span></div><div><b>${right}/${total}</b><span>정답 (${acc}%)</span></div><div><b>+${bonus}</b><span>판결 보너스</span></div></div>
+    <div class="kv"><div><b>${finalScore.toLocaleString()}</b><span>최종 점수</span></div><div><b>${right}/${total}</b><span>O/X 정답 (${acc}%)</span></div><div><b>${RUN.deb.first}/${RUN.deb.n}</b><span>공방 한 번에 성공</span></div><div><b>+${bonus}</b><span>판결 보너스</span></div></div>
     ${out.lost&&out.lost.length?`<h4>${RUN.fatal?'패인':'놓친 것'}</h4><ul class="lost">${out.lost.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<h4>놓친 것</h4><p style="margin:0;color:#9fe0c8">없음 — 얻을 수 있는 최선의 판결이다.</p>'}
     <h4>랭킹 등록</h4>
     <form class="save" id="saveForm"><input id="nick" maxlength="12" placeholder="랭킹에 표시할 이름" value="${esc(LS.get('name',''))}" aria-label="랭킹 이름"><button class="btn" type="submit">등록</button></form>
     <p id="saveMsg" style="font-size:13px;color:var(--mute);margin:6px 0 0"></p>
     <h4>쟁점 복습 (${real2.length}개)</h4>
     <ul class="rv">${real2.map(a=>`<li class="${a.ok?'':'bad'}"><details><summary><b>${a.ok?'○':'✕'}</b> ${esc(a.phase)} — 정답 ${a.a}</summary><div class="ex"><b style="color:#fff">${esc(a.q)}</b><br>${esc(fill(a.why))}<br><span style="color:var(--mute)">${esc(a.law)} · ${esc(a.ref)}</span></div></details></li>`).join('')}</ul>
-    <div class="acts">${RUN.fatal&&RUN.fatalAt<RUN.seq.length-1?'<button class="btn" id="practiceBtn">남은 쟁점 연습하기</button>':''}<button class="btn ${RUN.fatal?'ghost':''}" id="againBtn">같은 사건 다시 (새 조합)</button><button class="btn ghost" id="homeBtn">다른 사건</button></div>
+    <div class="acts">${RUN.fatal&&RUN.seq.slice(RUN.fatalAt+1).some(s=>!s.deb)?'<button class="btn" id="practiceBtn">남은 쟁점 연습하기</button>':''}<button class="btn ${RUN.fatal?'ghost':''}" id="againBtn">같은 사건 다시 (새 조합)</button><button class="btn ghost" id="homeBtn">다른 사건</button></div>
   </aside>`;
   show('verdict');
   $('#saveForm').onsubmit=async e=>{e.preventDefault();const name=$('#nick').value.trim().slice(0,12)||'무명 변호사';LS.set('name',name);
