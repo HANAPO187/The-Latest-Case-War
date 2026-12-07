@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>변론의 정석</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 법정 드라마 게임 — 긴장감 있는 야간 법정, 판결문의 정중함
+   IDEA: 민사법정과 사건기록철. 판단은 붉은 인장(도장)으로 찍힌다
+   PICTURE: 법대·원고석·피고석이 있는 법정 일러스트, 말하는 인물이 밝아진다
+   COLOUR/TYPE: 짙은 법정 녹흑 #0f1d1b, 호두나무 #6b4430, 인주 주홍 #e0442f, 판결문 종이 흰색 / Gowun Batang + Noto Sans KR + Black Han Sans
+   LAYOUT: 상단 HUD, 법정 장면, 하단 대화창·판단 카드. 판결 화면은 판결문 + 성적표 2단 */
+:root{color-scheme:dark;--bg:#0f1d1b;--bg2:#162a27;--ink:#eef2ee;--mute:#a9bab4;--wood:#6b4430;--wood2:#4a2e20;--seal:#e0442f;--ok:#3fb68b;--paper:#fbfaf6;--pink:#1b1b1b;--line:rgba(255,255,255,.12)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;text-wrap:balance;margin:0}
+.hide{display:none!important}
+:focus-visible{outline:3px solid #ffd25a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);border-bottom:1px solid var(--line);background:#0b1614;position:sticky;top:0;z-index:30;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0}
+.logo b{font-family:"Gowun Batang",serif;font-size:21px;letter-spacing:.02em}
+.logo small{color:var(--mute);font-size:13px}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:40px;font-size:14px}
+.nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){.top{position:static;padding:8px 12px}.logo small{display:none}.nav{margin-left:0;width:100%}.nav button{padding:6px 10px;font-size:13px;flex:1}}
+</style>
+<header class="top">
+  <button class="logo" id="goHome" aria-label="처음 화면">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#e0442f" stroke-width="3"/><path d="M20 9v20M12 13h16M12 13l-4 9h8zM28 13l-4 9h8zM14 30h12" stroke="#eef2ee" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
+    <span><b>변론의 정석</b> <small>민사소송 체험 게임</small></span>
+  </button>
+  <nav class="nav">
+    <button data-go="home">사건 목록</button>
+    <button data-go="rank">랭킹</button>
+    <button data-go="notes">오답노트</button>
+    <button data-go="help">플레이 방법</button>
+  </nav>
+</header>
+
+<!-- ───────── HOME ───────── -->
+<style>
+.home{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(30px,4vw,46px)}
+.hero p{color:var(--mute);max-width:52ch}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:12px;padding:12px 20px;min-height:46px;font-weight:700;background:var(--seal);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.heroart{border-radius:18px;overflow:hidden;background:#0b1614;border:1px solid var(--line)}
+.heroart svg{display:block;width:100%;height:auto}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:36px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
+.card .no{font-family:"Black Han Sans",sans-serif;color:var(--seal);font-size:15px}
+.card h3{font-size:22px}
+.card .sub{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfdad6}
+.side{font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:#203f3a;color:#9fe0c8;width:max-content}
+.side.def{background:#43261c;color:#ffc1a8}
+.card .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-top:auto}
+.card.rand{background:repeating-linear-gradient(135deg,#1d1310 0 14px,#24170f 14px 28px);border-style:dashed}
+.src{margin-top:30px;color:var(--mute);font-size:13px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+</style>
+<main id="home" class="home">
+  <section class="hero">
+    <div>
+      <h1>사건을 수임했다.<br>이제 법정에서 증명하라.</h1>
+      <p>당신은 변호사다. 관할을 정하고, 소장을 쓰고, 상대방의 항변에 재항변으로 맞선다. 법적 쟁점이 터질 때마다 O·X로 판단하고, 그 판단의 법적 효과를 그대로 받는다. 잘못 판단하면 소는 각하되고, 청구는 기각된다.</p>
+      <div class="cta"><button class="btn" id="randBtn">무작위 사건 수임</button><button class="btn ghost" data-go="help">플레이 방법</button></div>
+    </div>
+    <div class="heroart" id="heroArt"></div>
+  </section>
+  <section class="cases" id="caseGrid" aria-label="사건 목록"></section>
+  <p class="src">출제 근거: 정연석 『로스쿨 민법의 정석(9판)』, 『The Basic 민사소송법(2026.05)』, 『최신 2.5개년 민사판례 총정리(26.09)』. 해설마다 근거 조문·판례와 교재 쪽수를 표시했다. 같은 사건도 수임할 때마다 사실관계 갈래·쟁점 조합·등장인물이 바뀐다.</p>
+</main>
+
+<!-- ───────── GAME ───────── -->
+<style>
+.game{max-width:1100px;margin:0 auto;padding:12px max(2vw,10px) 40px}
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 4px 12px}
+.hud .t{font-family:"Gowun Batang",serif;font-size:20px;font-weight:700}
+.hud .ph{font-size:13px;color:var(--mute)}
+.hud .grow{flex:1}
+.hearts{display:flex;gap:3px}
+.hearts svg{width:24px;height:24px}
+.score{font-family:"Black Han Sans",sans-serif;font-size:22px;min-width:90px;text-align:right;position:relative}
+.score .pop{position:absolute;right:0;top:-18px;font-size:15px;color:#ffd25a;animation:up 1s forwards}
+@keyframes up{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-16px)}}
+.tool{background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px;font-size:14px}
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b1614}
+.stage svg.scene{display:block;width:100%;height:auto;aspect-ratio:960/380}
+.who{transition:filter .25s,opacity .25s;opacity:.55;filter:saturate(.6)}
+.who.on{opacity:1;filter:none;animation:bob .5s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.prog{position:absolute;left:12px;top:10px;display:flex;gap:4px}
+.prog i{width:18px;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
+.prog i.d{background:#9fe0c8}.prog i.x{background:var(--seal)}.prog i.c{background:#ffd25a}
+.dlg{margin-top:12px;background:var(--paper);color:#1b1b1b;border-radius:16px;padding:18px 20px 16px;position:relative;min-height:150px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dlg .nm{position:absolute;top:-14px;left:18px;background:var(--wood);color:#fff;font-weight:700;font-size:14px;padding:4px 14px;border-radius:8px}
+.dlg .nm.judge{background:#1b1b1b}.dlg .nm.opp{background:#7a2a1f}.dlg .nm.me{background:#1f5c52}.dlg .nm.narr{background:#4b5563}
+.dlg p{margin:6px 0 0;font-size:17px;line-height:1.75;min-height:3.4em}
+.dlg .nx{position:absolute;right:16px;bottom:10px;font-size:13px;color:#6b6b6b;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+.judge-card{margin-top:12px;background:var(--paper);color:#1b1b1b;border-radius:16px;padding:20px;border-top:6px solid var(--seal);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.judge-card .lab{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#7a2a1f;font-weight:700;letter-spacing:.02em}
+.judge-card .q{font-family:"Gowun Batang",serif;font-size:clamp(18px,2.2vw,21px);line-height:1.65;margin:10px 0 16px;font-weight:700}
+.timer{height:5px;background:#e9e4da;border-radius:3px;overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;background:#ffb02e;width:100%}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{border:0;border-radius:14px;min-height:72px;font-family:"Black Han Sans",sans-serif;font-size:24px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;transition:transform .1s}
+.ox button:active{transform:scale(.97)}
+.ox .o{background:#1f6f5c}.ox .x{background:#a8321f}
+.ox small{font-family:"Noto Sans KR";font-size:13px;opacity:.85;font-weight:500}
+.kbd{font-size:12px;color:#7d7d7d;margin-top:10px;text-align:center}
+.stamp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.stamp .s{height:min(78%,230px);aspect-ratio:1;border:9px solid var(--seal);border-radius:50%;display:grid;place-items:center;color:var(--seal);font-family:"Black Han Sans",sans-serif;font-size:clamp(34px,6vw,58px);transform:rotate(-12deg);background:rgba(251,250,246,.92);animation:stamp .45s cubic-bezier(.2,1.6,.4,1);text-align:center;line-height:1.05}
+.stamp .s.ok{border-color:#1f6f5c;color:#1f6f5c}
+.stamp .s small{display:block;font-size:.32em;font-family:"Noto Sans KR";font-weight:900}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.4);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
+.expl{margin-top:12px;background:var(--paper);color:#1b1b1b;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.expl .res{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+.expl .res .b{font-family:"Black Han Sans";font-size:15px;color:#fff;padding:3px 10px;border-radius:6px}
+.expl h4{margin:16px 0 4px;font-size:13px;color:#7a2a1f;letter-spacing:.02em}
+.expl p{margin:0;line-height:1.75}
+.expl .fx{background:#fdeceb;border-left:5px solid var(--seal);padding:12px 14px;border-radius:8px;margin-top:14px}
+.expl .fx.fatal{background:#2a0f0b;color:#ffd9d2;border-left-color:#ff6b55}
+.expl .lawrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.expl .lawrow span{font-size:13px;background:#eee8dc;padding:4px 10px;border-radius:6px}
+.expl .go{margin-top:18px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.expl .go .btn{min-width:150px}
+@media(max-width:600px){.stage svg.scene{aspect-ratio:auto;height:230px}.dlg p{font-size:16px}.hud .t{font-size:17px}}
+</style>
+<main id="game" class="game hide">
+  <div class="hud">
+    <div><div class="t" id="gTitle"></div><div class="ph" id="gPhase"></div></div>
+    <div class="grow"></div>
+    <button class="tool" id="fileBtn">사건기록</button>
+    <div class="hearts" id="hearts" title="재판부·의뢰인 신뢰도"></div>
+    <div class="score" id="score">0</div>
+  </div>
+  <div class="stage" id="stage"><div class="prog" id="prog"></div><div id="sceneBox"></div><div class="stamp hide" id="stamp"></div></div>
+  <div class="dlg" id="dlg" role="button" tabindex="0" aria-label="다음 대사"><span class="nm" id="dName"></span><p id="dText"></p><span class="nx">▼ 클릭 / Enter</span></div>
+  <div class="judge-card hide" id="jCard">
+    <div class="lab"><span id="jLab">판단</span><span id="jTime"></span></div>
+    <div class="q" id="jQ"></div>
+    <div class="timer"><i id="jBar"></i></div>
+    <div class="ox"><button class="o" id="bO">O <small>맞다</small></button><button class="x" id="bX">X <small>틀리다</small></button></div>
+    <div class="kbd">키보드: O / X · 15초 안에 판단하면 속결 보너스</div>
+  </div>
+  <div class="expl hide" id="expl"></div>
+</main>
+
+<!-- ───────── CASE FILE DRAWER ───────── -->
+<style>
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;justify-content:flex-end}
+.drawer .in{width:min(520px,100%);height:100%;overflow:auto;background:var(--paper);color:#1b1b1b;padding:24px}
+.drawer h2{font-size:26px}
+.drawer h4{margin:18px 0 6px;color:#7a2a1f;font-size:14px}
+.drawer ol,.drawer ul{margin:0;padding-left:20px;line-height:1.75}
+.drawer .x{float:right;background:#1b1b1b;color:#fff;border:0;border-radius:10px;min-height:40px;padding:6px 14px}
+.cast{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.cast b{color:#1f5c52}
+</style>
+<div class="drawer hide" id="drawer" role="dialog" aria-modal="true" aria-label="사건기록"><div class="in" id="drawerIn"></div></div>
+
+<!-- ───────── VERDICT ───────── -->
+<style>
+.verdict{max-width:1180px;margin:0 auto;padding:24px max(3vw,14px) 60px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+.paper{background:var(--paper);color:#1b1b1b;border-radius:6px;padding:clamp(22px,4vw,44px);position:relative;box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:"Gowun Batang",serif}
+.paper .ct{text-align:center;font-size:15px;letter-spacing:.3em}
+.paper h2{text-align:center;font-size:40px;letter-spacing:.6em;margin:10px 0 18px;padding-left:.6em}
+.paper table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:18px}
+.paper td{padding:3px 0;vertical-align:top}.paper td:first-child{width:5.5em;color:#555}
+.paper h3{text-align:center;font-size:20px;letter-spacing:.6em;margin:18px 0 10px}
+.paper ol{line-height:1.9;font-size:16px;padding-left:1.4em}
+.paper .reason{margin-top:16px;font-size:15px;color:#333;border-top:1px dashed #bbb;padding-top:12px}
+.paper .seal{position:absolute;right:28px;top:26px;width:104px;height:104px;border:5px solid var(--seal);border-radius:50%;display:grid;place-items:center;color:var(--seal);font-family:"Black Han Sans";font-size:22px;transform:rotate(14deg);text-align:center;line-height:1.1;background:rgba(251,250,246,.8)}
+.report{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px}
+.grade{display:flex;align-items:center;gap:18px}
+.grade .g{font-family:"Black Han Sans";font-size:76px;line-height:1;color:#ffd25a}
+.grade .r{font-size:20px;font-weight:900}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.kv div{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}
+.kv b{display:block;font-family:"Black Han Sans";font-size:24px}
+.kv span{font-size:12px;color:var(--mute)}
+.lost{margin:0;padding-left:18px;color:#ffc1a8;font-size:14px;line-height:1.7}
+.report h4{margin:18px 0 8px;font-size:14px;color:#9fe0c8}
+.save{display:flex;gap:8px;margin-top:12px}
+.save input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1614;color:var(--ink);min-height:46px}
+.rv{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rv li{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px;font-size:14px}
+.rv li b{color:#ffd25a}.rv li.bad b{color:#ff8a75}
+.rv details summary{cursor:pointer}
+.rv .ex{margin-top:8px;color:#cfdad6;line-height:1.7}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:860px){.verdict{grid-template-columns:1fr}.paper .seal{width:84px;height:84px;font-size:18px;right:14px;top:14px}}
+</style>
+<main id="verdict" class="verdict hide"></main>
+
+<!-- ───────── RANK / NOTES / HELP ───────── -->
+<style>
+.page{max-width:1000px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+.page h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.page .lead{color:var(--mute);margin:0 0 18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px}
+.tabs button[aria-pressed=true]{background:#9fe0c8;color:#0b1614;border-color:#9fe0c8}
+table.rk{width:100%;border-collapse:collapse;font-size:15px}
+.rk th,.rk td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+.rk th{font-size:13px;color:var(--mute);font-weight:500}
+.rk td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk tr.me td{background:rgba(255,210,90,.08)}
+.rk .medal{font-family:"Black Han Sans";color:#ffd25a}
+.empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.note{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.note .h{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.note .q{font-family:"Gowun Batang",serif;font-size:17px;font-weight:700;margin:6px 0}
+.note details{margin-top:6px}.note summary{cursor:pointer;color:#9fe0c8}
+.help ol{line-height:1.9}.help li{margin-bottom:6px}
+.help .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<main id="rank" class="page hide">
+  <h2>랭킹</h2>
+  <p class="lead" id="rankLead">사건별 최고 기록. 같은 사건이라도 쟁점 조합이 달라지니 여러 번 도전해 보자.</p>
+  <div class="tabs" id="rankTabs"></div>
+  <div id="rankBox"></div>
+</main>
+<main id="notes" class="page hide">
+  <h2>오답노트</h2>
+  <p class="lead">틀린 쟁점이 자동으로 쌓인다. 복습 퀴즈로 다시 풀어 맞히면 노트에서 빠진다.</p>
+  <div class="acts" style="margin:0 0 16px"><button class="btn" id="drillBtn">오답만 다시 풀기</button><button class="btn ghost" id="drillAllBtn">전체 쟁점 랜덤 10문제</button></div>
+  <div id="noteBox"></div>
+</main>
+<main id="help" class="page help hide">
+  <h2>플레이 방법</h2>
+  <div class="box"><ol>
+    <li><b>수임</b> — 사건을 고르면 사실관계 갈래(루트), 쟁점 조합, 등장인물 이름이 무작위로 정해진다. 상단 <b>사건기록</b>에서 언제든 사실관계와 증거목록을 다시 볼 수 있다.</li>
+    <li><b>진행</b> — 상담실과 법정에서 대화가 이어지다 법적 쟁점이 터지면 <b>판단 카드</b>가 뜬다. 지문이 법리상 맞으면 O, 틀리면 X.</li>
+    <li><b>법적 효과</b> — 오답이면 그 판단대로 소송이 흘러간다. 재항변 사실을 주장하지 못하면 변론주의에 따라 청구가 기각되고, 제척기간을 넘기면 소가 각하된다. 이런 치명적 오답은 즉시 판결로 넘어간다.</li>
+    <li><b>신뢰도(저울 5개)</b> — 가벼운 오답은 신뢰도를 깎는다. 0이 되면 의뢰인이 당신을 해임한다.</li>
+    <li><b>판결</b> — 끝까지 가면 주문이 선고된다(전부인용·일부인용·전부기각·각하). 원고 과실이 있는 사건처럼 최선을 다해도 일부인용이 정답인 경우가 있다. 성적은 「이 사건에서 얻을 수 있는 최선의 결론」과 비교해 매긴다.</li>
+  </ol></div>
+  <div class="box"><b>점수</b> — 정답 100점, 연속 정답 보너스(최대 +100), 15초 안에 맞히면 속결 +30. 판결 후 남은 신뢰도 1개당 +40, 최선의 결론을 지키면 +300. 치명적 오답으로 끝나면 보너스 없음.<br><b>등급</b> — S: 전부 정답 + 최선의 결론 / A: 정답률 85% 이상 / B: 70% 이상 / C: 50% 이상 / D: 그 밖.</div>
+  <div class="box"><b>교재 표시</b> — [민소] 정연석 The Basic 민사소송법(2026.05) · [민법] 로스쿨 민법의 정석(9판) · [최판] 최신 2.5개년 민사판례 총정리(26.09). 쪽수는 교재 인쇄 쪽 기준.<br>게임 진행을 위해 지연손해금 정산·변제충당 등 일부 계산은 단순화했다. 법리 판단 지문과 해설은 교재 서술과 판례를 기준으로 했다.</div>
+</main>
+
+<div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1b1b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60" class="hide"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script src="cases.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CASES=window.CASES;
+const NAMES=['한도윤','서지후','김하린','박준서','이서연','정민재','최유나','강태오','윤소율','임현우','오가은','신재원','장예린','조승민','배수아','권도현','황지안','송민호','홍채원','문건우','안다인','유시우','남궁별','고은채','전하준','백승아','노윤호','구나연','성은찬','차서윤'];
+const ROLEKEYS=['P','D','G','H1','H2','C','B','E','N','D1','Co'];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ───── storage (local + db) ───── */
+const LS={get(k,d){try{const v=localStorage.getItem('bj.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('bj.'+k,JSON.stringify(v))}catch(e){}}};
+let DB=null,UID=null,FB=null;
+try{const fc=window.FIREBASE_CONFIG;if(window.firebase&&fc&&fc.apiKey&&!/여기에|YOUR_/.test(fc.apiKey)){if(!firebase.apps.length)firebase.initializeApp(fc);FB=firebase.firestore();}}catch(e){FB=null}
+const FB_COL='rank_byeonron';
+(async()=>{try{
+  const db=await claude.use('db'); const user=await claude.use('user');
+  if(db&&user){UID=await user.id(); if(UID){DB=db; syncNotesFromDb();}}
+}catch(e){}})();
+async function dbSavePlay(play){
+  if(FB){try{await FB.collection(FB_COL).add({name:play.name,score:Math.round(play.score),acc:Math.round(play.acc),right:play.right,total:play.total,grade:play.grade,caseId:play.case,verdict:String(play.verdict).slice(0,20),best:!!play.best,at:firebase.firestore.FieldValue.serverTimestamp()});return true}catch(e){return false}}
+  if(!DB||!UID)return false;
+  try{const ref=DB.collection('ranking').doc(UID);const s=await ref.get();const d=s.exists?s.data():{plays:[]};
+    const plays=[play,...(d.plays||[])].sort((a,b)=>b.score-a.score).slice(0,40);
+    await ref.set({plays,updated:Date.now()});return true;}catch(e){return false}
+}
+async function dbLoadAll(){
+  if(FB){try{const q=await FB.collection(FB_COL).orderBy('score','desc').limit(300).get();return q.docs.map(d=>{const v=d.data();const c=CASES.find(x=>x.id===v.caseId);return {name:v.name,score:v.score,acc:v.acc,grade:v.grade,verdict:v.verdict,case:v.caseId,caseTitle:c?c.title:v.caseId,track:'',at:v.at&&v.at.toMillis?v.at.toMillis():0}})}catch(e){return null}}
+  if(!DB)return null;
+  try{const q=await DB.collection('ranking').limit(500).get();const out=[];q.docs.forEach(d=>{const v=d.data();(v&&v.plays||[]).forEach(p=>out.push({...p,uid:d.id}))});return out;}catch(e){return null}
+}
+async function syncNotesFromDb(){
+  try{const s=await DB.doc('data/users/'+UID+'/wrong').get();if(s.exists){const remote=s.data().ids||{};const local=LS.get('wrong',{});LS.set('wrong',{...remote,...local});}}catch(e){}
+}
+let noteWriting=Promise.resolve();
+function saveNotes(w){LS.set('wrong',w); if(DB&&UID){noteWriting=noteWriting.then(()=>DB.doc('data/users/'+UID+'/wrong').set({ids:w,updated:Date.now()})).catch(()=>{});}}
+
+/* ───── scene art ───── */
+function person(o){ // o: x,y,skin,hair,suit,tie,robe,flip,glasses,id
+  const s=o.s||1, f=o.flip?-1:1;
+  return `<g transform="translate(${o.x} ${o.y}) scale(${f*s} ${s})"><g class="who" id="${o.id}">
+  <ellipse cx="0" cy="118" rx="58" ry="8" fill="#000" opacity=".25"/>
+  <path d="M-52 118 C-52 70 -36 52 0 50 C36 52 52 70 52 118Z" fill="${o.robe||o.suit}"/>
+  ${o.robe?'<path d="M-12 52 L0 76 L12 52Z" fill="#f4f1ea"/>':`<path d="M-14 52 L0 84 L14 52Z" fill="#f4f1ea"/><path d="M-4 58 L0 92 L4 58Z" fill="${o.tie}"/><path d="M-30 58 L-8 52 L-2 96Z M30 58 L8 52 L2 96Z" fill="rgba(0,0,0,.18)"/>`}
+  <rect x="-9" y="34" width="18" height="18" rx="6" fill="${o.skin}"/>
+  <ellipse cx="0" cy="12" rx="25" ry="28" fill="${o.skin}"/>
+  <path d="${o.hairPath||'M-26 8 C-28 -20 26 -24 26 6 C20 -6 4 -10 -8 -6 C-16 -3 -22 2 -26 8Z'}" fill="${o.hair}"/>
+  <circle cx="-9" cy="14" r="2.6" fill="#1b1b1b"/><circle cx="9" cy="14" r="2.6" fill="#1b1b1b"/>
+  <path d="M-6 28 Q0 ${o.frown?24:31} 6 28" stroke="#5a2b20" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  ${o.glasses?'<g fill="none" stroke="#1b1b1b" stroke-width="2"><circle cx="-9" cy="14" r="7"/><circle cx="9" cy="14" r="7"/><path d="M-2 14h4"/></g>':''}
+  <path d="M-25 2 Q-20 -2 -14 0" stroke="rgba(255,255,255,.25)" stroke-width="3" fill="none"/>
+  </g></g>`;
+}
+function emblem(cx,cy,r){return `<g transform="translate(${cx} ${cy})"><circle r="${r}" fill="#0c1a18" stroke="#b9925a" stroke-width="4"/><circle r="${r-10}" fill="none" stroke="#b9925a" stroke-width="1.5"/><g stroke="#e9d3a6" stroke-width="3" fill="none" stroke-linejoin="round"><path d="M0 -${r*.55}V${r*.45}M-${r*.5} -${r*.3}H${r*.5}M-${r*.5} -${r*.3}l-${r*.18} ${r*.42}h${r*.36}zM${r*.5} -${r*.3}l-${r*.18} ${r*.42}h${r*.36}zM-${r*.3} ${r*.5}H${r*.3}"/></g></g>`}
+function courtSVG(side){
+  const meX=side==='원고'?230:730, oppX=side==='원고'?730:230;
+  return `<svg class="scene" viewBox="0 0 960 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="민사 법정">
+  <defs><linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3c281d"/><stop offset="1" stop-color="#22160f"/></linearGradient>
+  <linearGradient id="floor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1a2a27"/><stop offset="1" stop-color="#0d1715"/></linearGradient>
+  <linearGradient id="bench" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7a4f37"/><stop offset="1" stop-color="#4a2e20"/></linearGradient>
+  <radialGradient id="lamp" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="rgba(255,220,160,.25)"/><stop offset="1" stop-color="rgba(255,220,160,0)"/></radialGradient></defs>
+  <rect width="960" height="380" fill="url(#wall)"/>
+  ${Array.from({length:12},(_,i)=>`<rect x="${i*82+6}" y="20" width="70" height="170" rx="4" fill="rgba(255,255,255,.03)" stroke="rgba(0,0,0,.25)"/>`).join('')}
+  <rect width="960" height="380" fill="url(#lamp)"/>
+  ${emblem(480,70,42)}
+  <rect x="0" y="200" width="960" height="180" fill="url(#floor)"/>
+  ${person({id:'c-judge',x:480,y:96,skin:'#e9c3a0',hair:'#3a3a3a',robe:'#111',glasses:1,s:.95})}
+  <rect x="250" y="182" width="460" height="70" rx="6" fill="url(#bench)"/><rect x="250" y="182" width="460" height="10" fill="#9b6a4c"/>
+  <rect x="440" y="200" width="80" height="26" rx="3" fill="#1a1a1a"/><text x="480" y="218" text-anchor="middle" font-size="14" fill="#e9d3a6" font-family="Gowun Batang">재 판 장</text>
+  ${person({id:'c-client',x:meX+(side==='원고'?-120:120),y:208,skin:'#f1cfb2',hair:'#2b1d14',suit:'#7d8b6a',tie:'#7d8b6a',s:.78,frown:1})}
+  ${person({id:'c-me',x:meX,y:212,skin:'#f0c9a6',hair:'#1b1410',suit:'#1f3d6b',tie:'#e0442f',s:.95,hairPath:'M-27 10 C-30 -24 28 -26 27 4 C18 -10 -2 -12 -27 10Z'})}
+  ${person({id:'c-opp',x:oppX,y:212,skin:'#e8bf9c',hair:'#4b3a2a',suit:'#4a4d55',tie:'#2a6f8f',s:.95,flip:1,glasses:1})}
+  <rect x="${meX-110}" y="296" width="220" height="60" rx="6" fill="#5a3826"/><rect x="${meX-110}" y="296" width="220" height="8" fill="#8a5c40"/>
+  <rect x="${oppX-110}" y="296" width="220" height="60" rx="6" fill="#5a3826"/><rect x="${oppX-110}" y="296" width="220" height="8" fill="#8a5c40"/>
+  <text x="${meX}" y="336" text-anchor="middle" font-size="15" fill="#f4e6cc" font-family="Gowun Batang">${side==='원고'?'원고 대리인':'피고 대리인'}</text>
+  <text x="${oppX}" y="336" text-anchor="middle" font-size="15" fill="#f4e6cc" font-family="Gowun Batang">${side==='원고'?'피고 대리인':'원고 대리인'}</text>
+  </svg>`;
+}
+function officeSVG(){
+  return `<svg class="scene" viewBox="0 0 960 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="법률사무소 상담실">
+  <rect width="960" height="380" fill="#1b2a2f"/>
+  <rect x="40" y="30" width="330" height="200" rx="6" fill="#2b3f46"/>
+  ${Array.from({length:4},(_,r)=>Array.from({length:9},(_,i)=>`<rect x="${52+i*35}" y="${42+r*46}" width="${22+(i*7%9)}" height="38" rx="2" fill="${['#7a2a1f','#1f5c52','#b9925a','#3b4a8a','#5a3826'][(i+r)%5]}" opacity=".85"/>`).join('')).join('')}
+  <rect x="600" y="40" width="300" height="170" rx="8" fill="#9cc3cf" opacity=".25"/><path d="M750 40v170M600 125h300" stroke="#1b2a2f" stroke-width="8"/>
+  <rect x="0" y="230" width="960" height="150" fill="#14201f"/>
+  ${person({id:'c-me',x:300,y:200,skin:'#f0c9a6',hair:'#1b1410',suit:'#1f3d6b',tie:'#e0442f',s:1,hairPath:'M-27 10 C-30 -24 28 -26 27 4 C18 -10 -2 -12 -27 10Z'})}
+  ${person({id:'c-client',x:660,y:200,skin:'#f1cfb2',hair:'#2b1d14',suit:'#7d8b6a',tie:'#7d8b6a',s:1,flip:1,frown:1})}
+  <rect x="170" y="290" width="620" height="70" rx="8" fill="#6b4430"/><rect x="170" y="290" width="620" height="10" fill="#8a5c40"/>
+  <rect x="420" y="276" width="120" height="16" rx="2" fill="#fbfaf6"/><rect x="430" y="270" width="100" height="10" rx="2" fill="#e9e4da"/>
+  <text x="480" y="335" text-anchor="middle" font-size="15" fill="#f4e6cc" font-family="Gowun Batang">상 담 실</text>
+  </svg>`;
+}
+$('#heroArt').innerHTML=courtSVG('원고').replace(/class="who"/g,'class="who on"');
+
+/* ───── home ───── */
+function renderHome(){
+  const best=LS.get('best',{});
+  $('#caseGrid').innerHTML=CASES.map(c=>`<button class="card" data-case="${c.id}">
+    <span class="no">사건 ${c.no}</span><h3>${esc(c.title)}</h3><span class="sub">${esc(c.sub)}</span>
+    <span class="side ${c.side==='피고'?'def':''}">${c.side} 대리인으로 수임</span>
+    <span class="chips">${c.tags.slice(0,5).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</span>
+    <span class="meta"><span>${'●'.repeat(c.diff)}${'○'.repeat(3-c.diff)} 난이도 · 루트 ${Object.keys(c.tracks).length}개</span><span>${best[c.id]?'최고 '+best[c.id].toLocaleString()+'점':'미도전'}</span></span>
+  </button>`).join('')+`<button class="card rand" id="randCard"><span class="no">?</span><h3>무작위 사건</h3><span class="sub">사건·루트·쟁점 조합 모두 무작위</span><span class="meta"><span>도전!</span></span></button>`;
+}
+$('#caseGrid').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)startCase(b.dataset.case);else if(e.target.closest('#randCard'))startCase(pick(CASES).id);});
+$('#randBtn').onclick=()=>startCase(pick(CASES).id);
+
+/* ───── views ───── */
+const VIEWS=['home','game','verdict','rank','notes','help'];
+function show(v){VIEWS.forEach(x=>$('#'+x).classList.toggle('hide',x!==v));document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));window.scrollTo(0,0);
+  if(v==='home')renderHome(); if(v==='rank')renderRank(); if(v==='notes')renderNotes();}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(RUN&&!RUN.done&&!confirmLeave())return;show(b.dataset.go)}));
+$('#goHome').onclick=()=>{if(RUN&&!RUN.done&&!confirmLeave())return;show('home')};
+let leaveArmed=0;
+function confirmLeave(){if(Date.now()-leaveArmed<4000){RUN=null;return true}leaveArmed=Date.now();toast('진행 중인 사건이 있다. 한 번 더 누르면 사건을 포기하고 나간다.');return false}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hide'),2600)}
+
+/* ───── run engine ───── */
+let RUN=null;
+function startCase(id,opt={}){
+  const c=CASES.find(x=>x.id===id); const tracks=Object.keys(c.tracks); const tr=opt.track||pick(tracks);
+  const nm=shuffle(NAMES); const N={}; ROLEKEYS.forEach((k,i)=>N[k]=nm[i]); N.Co=pick(['한빛운수(주)','새솔택시(주)','동방교통(주)']);
+  const R3=String(100+Math.floor(Math.random()*900));
+  const seq=[]; const flags=JSON.parse(JSON.stringify(c.flags)); Object.assign(flags,(c.trackInit||{})[tr]||{});
+  c.stages.forEach(st=>{
+    const its=st.items.filter(it=>!it.tracks||it.tracks.includes(tr));
+    const groups={}; its.forEach(it=>{if(it.pick)(groups[it.pick]=groups[it.pick]||[]).push(it)});
+    const chosen={}; Object.keys(groups).forEach(g=>chosen[g]=pick(groups[g]));
+    its.forEach(it=>{if(it.pick&&chosen[it.pick]!==it)return; if(it.init)Object.assign(flags,it.init); seq.push({st,it});});
+  });
+  const ideal=JSON.parse(JSON.stringify(flags)); seq.forEach(({it})=>{if(it.right&&it.right.set)Object.assign(ideal,it.right.set)});
+  RUN={c,tr,N,R3,seq,i:0,flags,ideal,hp:5,score:0,streak:0,answers:[],done:false,fatal:null,practice:false,t0:0};
+  $('#gTitle').textContent=`사건 ${c.no} · ${c.title}`;
+  show('game'); renderHUD(); renderProg();
+  const intro=[['narr',`[${c.tracks[tr].label}] ${fill(c.tracks[tr].facts[0])}`],...c.tracks[tr].facts.slice(1).map(f=>['narr',fill(f)]),['me',c.side==='원고'?`${N.P} 님의 사건을 맡았다. 원고 대리인으로서 끝까지 간다.`:`${N.D} 님이 소장을 받았다. 피고 대리인으로서 지켜낸다.`]];
+  playLines(intro,'office',()=>nextItem());
+}
+function fill(s){if(!RUN)return s;return String(s).replace(/\{(\w+)\}(은|는|이|가|을|를|와|과)?(?![가-힣])/g,(m,k,p)=>{if(k==='R3')return RUN.R3;const v=RUN.N[k];if(!v)return m;return p?jo(v,p):v}).replace(/\{(\w+)\}/g,(m,k)=>k==='R3'?RUN.R3:(RUN.N[k]||m))}
+function setScene(place){
+  const key=place+'|'+RUN.c.side; if(RUN.sceneKey===key)return; RUN.sceneKey=key;
+  $('#sceneBox').innerHTML=place==='court'?courtSVG(RUN.c.side):officeSVG();
+}
+function speakerOn(who){document.querySelectorAll('#sceneBox .who').forEach(g=>g.classList.toggle('on',g.id==='c-'+who));}
+function speakerName(who){const c=RUN.c;return {judge:'재판장',opp:c.side==='원고'?'피고 대리인':'원고 대리인',me:`나 (${c.side} 대리인)`,client:'의뢰인 '+(c.side==='원고'?RUN.N.P:RUN.N.D),narr:'사건 기록'}[who]||who}
+let typing=null;
+function playLines(lines,place,done){
+  setScene(place); $('#dlg').classList.remove('hide');$('#jCard').classList.add('hide');$('#expl').classList.add('hide');
+  let k=0;
+  const step=()=>{
+    if(k>=lines.length){done();return}
+    const [who,t]=lines[k++]; const txt=fill(t);
+    speakerOn(who==='narr'?'':who);
+    const nmEl=$('#dName'); nmEl.textContent=speakerName(who); nmEl.className='nm '+who;
+    const p=$('#dText'); p.textContent=''; let n=0; clearInterval(typing);
+    typing=setInterval(()=>{n+=2;p.textContent=txt.slice(0,n);if(n>=txt.length){clearInterval(typing);typing=null}},16);
+    $('#dlg').onclick=adv; $('#dlg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();adv()}};
+    function adv(){if(typing){clearInterval(typing);typing=null;p.textContent=txt;return}step()}
+  };
+  step(); $('#dlg').focus({preventScroll:true});
+}
+function nextItem(){
+  if(RUN.i>=RUN.seq.length){finish();return}
+  const {st,it}=RUN.seq[RUN.i];
+  $('#gPhase').textContent=`${st.phase} · 쟁점 ${RUN.i+1}/${RUN.seq.length}${RUN.practice?' · 연습 모드':''}`;
+  playLines(it.scene,st.place,()=>askItem(st,it));
+}
+let timerRaf=null;
+function askItem(st,it){
+  $('#dlg').classList.add('hide'); const jc=$('#jCard'); jc.classList.remove('hide');
+  speakerOn('me');
+  $('#jLab').textContent=`판단 — ${st.phase}`; $('#jQ').textContent=fill(it.q);
+  RUN.t0=performance.now(); const bar=$('#jBar');
+  cancelAnimationFrame(timerRaf); const tick=()=>{const r=Math.max(0,1-(performance.now()-RUN.t0)/15000);bar.style.width=(r*100)+'%';$('#jTime').textContent=r>0?Math.ceil(r*15)+'초':'';if(r>0)timerRaf=requestAnimationFrame(tick)};tick();
+  $('#bO').onclick=()=>answer('O'); $('#bX').onclick=()=>answer('X');
+  $('#bO').focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if($('#jCard').classList.contains('hide')||!RUN)return;const k=e.key.toLowerCase();if(k==='o'||k==='ㅐ')answer('O');if(k==='x'||k==='ㅌ')answer('X');});
+function answer(v){
+  if($('#jCard').classList.contains('hide'))return;
+  cancelAnimationFrame(timerRaf);
+  const {st,it}=RUN.seq[RUN.i]; const ok=v===it.a; const fast=(performance.now()-RUN.t0)<15000;
+  let gain=0;
+  if(ok){RUN.streak++; gain=100+Math.min(100,20*(RUN.streak-1))+(fast?30:0); if(it.right&&it.right.set)Object.assign(RUN.flags,it.right.set);}
+  else{RUN.streak=0; const w=it.wrong||{}; if(!RUN.practice){RUN.hp-=(w.hp||0); if(w.set)Object.assign(RUN.flags,w.set);} }
+  if(!RUN.practice)RUN.score+=gain;
+  RUN.answers.push({id:it.id,ok,v,phase:st.phase,q:fill(it.q),a:it.a,why:it.why,law:it.law,ref:it.ref,fx:fill(it.fx||''),practice:RUN.practice});
+  // 오답노트
+  const cid=RUN.seq[RUN.i].cid||RUN.c.id, key=cid+'|'+it.id; const w=LS.get('wrong',{}); if(!ok){w[key]={c:cid,id:it.id,n:((w[key]||{}).n||0)+1,at:Date.now()}} else if(w[key]){delete w[key]} saveNotes(w);
+  const fatal=!ok&&it.wrong&&it.wrong.fatal&&!RUN.practice;
+  const fired=!ok&&!fatal&&RUN.hp<=0&&!RUN.practice;
+  $('#jCard').classList.add('hide');
+  stamp(ok, fatal?it.wrong.fatal.v:(fired?'해임':null));
+  renderHUD(gain); renderProg();
+  setTimeout(()=>explain(it,ok,v,fatal,fired),650);
+}
+function stamp(ok,fatalWord){
+  const el=$('#stamp'); el.classList.remove('hide');
+  el.innerHTML=`<div class="s ${ok?'ok':''}">${ok?'정 답<small>주장 채택</small>':(fatalWord?`${esc(fatalWord.length>6?'패 소':fatalWord.replace('청구 ','').split('').join(' '))}<small>${esc(fatalWord)}</small>`:'오 답<small>주장 배척</small>')}</div>`;
+  speakerOn(ok?'me':'opp'); clearTimeout(stamp.t); stamp.t=setTimeout(()=>el.classList.add('hide'),1500);
+}
+function explain(it,ok,v,fatal,fired){
+  const ex=$('#expl'); ex.classList.remove('hide');
+  const fxCls=fatal||fired?'fx fatal':'fx';
+  const fxText=ok?'':(fatal?`<div class="${fxCls}"><b>법적 효과 — ${esc(it.wrong.fatal.v)}</b><br>${esc(fill(it.fx))}</div>`:fired?`<div class="${fxCls}"><b>신뢰도 소진 — 의뢰인이 당신을 해임했다</b><br>${esc(fill(it.fx))}</div>`:(it.fx?`<div class="${fxCls}"><b>법적 효과</b><br>${esc(fill(it.fx))}</div>`:''));
+  ex.innerHTML=`<div class="res"><span class="b" style="background:${ok?'#1f6f5c':'#a8321f'}">${ok?'정답':'오답'}</span> 정답은 <b style="font-family:'Black Han Sans';font-size:22px">${it.a}</b> · 당신의 판단 ${v}</div>
+  ${fxText}
+  <h4>해설</h4><p>${esc(fill(it.why))}</p>
+  <h4>근거</h4><div class="lawrow"><span>${esc(it.law)}</span><span>${esc(it.ref)}</span></div>
+  <div class="go">${fatal||fired?`<button class="btn" id="toVerdict">판결 선고로</button>`:`<button class="btn" id="cont">${RUN.i+1>=RUN.seq.length?(RUN.practice?'복습 결과 보기':'판결 선고로'):'계속'}</button>`}</div>`;
+  ex.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(fatal||fired){RUN.fatal=fatal?it.wrong.fatal:{v:'소송대리 종료(해임)',r:'재판부와 의뢰인의 신뢰를 모두 잃어 해임되었다.'};RUN.fatalAt=RUN.i; $('#toVerdict').onclick=()=>finish(); $('#toVerdict').focus({preventScroll:true});}
+  else {$('#cont').onclick=()=>{RUN.i++;nextItem()}; $('#cont').focus({preventScroll:true});}
+}
+function renderHUD(gain){
+  const scale='<path d="M12 3v15M5 6h14M5 6l-3 6h6zM19 6l-3 6h6zM8 20h8" stroke-width="1.8" stroke-linejoin="round" fill="none"/>';
+  $('#hearts').innerHTML=Array.from({length:5},(_,i)=>`<svg viewBox="0 0 24 24" aria-hidden="true" stroke="${i<RUN.hp?'#ffd25a':'#45524f'}">${scale}</svg>`).join('')+`<span class="hide">신뢰도 ${RUN.hp}/5</span>`;
+  $('#hearts').setAttribute('aria-label',`신뢰도 ${Math.max(0,RUN.hp)}/5`);
+  $('#score').innerHTML=RUN.practice?'<span style="font-size:15px">연습</span>':RUN.score.toLocaleString()+(gain?`<span class="pop">+${gain}</span>`:'');
+}
+function renderProg(){$('#prog').innerHTML=RUN.seq.map((_,i)=>{const a=RUN.answers[i];return `<i class="${a?(a.ok?'d':'x'):(i===RUN.i?'c':'')}"></i>`}).join('')}
+$('#fileBtn').onclick=()=>{
+  if(!RUN)return; const c=RUN.c,tr=RUN.tr;
+  const roles=Object.entries(c.roles).map(([k,v])=>`<span>${esc(v)}</span><b>${esc(RUN.N[k])}</b>`).join('');
+  $('#drawerIn').innerHTML=`<button class="x" id="dx">닫기</button><h2>사건기록</h2><p style="color:#555;margin:4px 0 0">${esc(c.court)} ${esc(fill(c.caseNo))} · ${esc(c.sub)}<br>루트: ${esc(c.tracks[tr].label)}</p>
+  <h4>당사자</h4><div class="cast">${roles}</div>
+  <h4>사실관계</h4><ol>${c.tracks[tr].facts.map(f=>`<li>${esc(fill(f))}</li>`).join('')}</ol>
+  <h4>증거목록</h4><ul>${c.evidence.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+  <h4>진행한 쟁점</h4><ol>${RUN.answers.filter(a=>!a.practice).map(a=>`<li>${a.ok?'○':'✕'} ${esc(a.phase)}</li>`).join('')||'<li>아직 없음</li>'}</ol>`;
+  $('#drawer').classList.remove('hide'); $('#dx').focus(); $('#dx').onclick=closeDrawer;
+};
+function closeDrawer(){$('#drawer').classList.add('hide')}
+$('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+
+/* ───── verdict ───── */
+function finish(){
+  if(RUN.practice){return practiceReview()}
+  RUN.done=true; const c=RUN.c,N=RUN.N;
+  const real=RUN.answers.filter(a=>!a.practice); const right=real.filter(a=>a.ok).length; const total=RUN.seq.length;
+  let out,best=false;
+  if(RUN.fatal){
+    const v=RUN.fatal.v; const ord = v.includes('각하')?['이 사건 소를 각하한다.','소송비용은 원고가 부담한다.']:v.includes('기각')?['원고의 청구를 기각한다.','소송비용은 원고가 부담한다.']:v.includes('취하')?['(원고의 소 취하로 소송 종료 — 판결 없음)']:['(소송대리인 해임 — 사건에서 손을 뗐다)'];
+    let verdictWord=v;
+    if(c.side==='피고'&&v.includes('해임'))verdictWord='소송대리 종료';
+    out={verdict:verdictWord,order:ord,lost:[RUN.fatal.r]};
+  } else {
+    out=c.outcome(RUN.flags,RUN.tr,N);
+    best=JSON.stringify(sortObj(RUN.flags))===JSON.stringify(sortObj(RUN.ideal));
+  }
+  const acc=Math.round(100*right/total);
+  let bonus=0; if(!RUN.fatal){bonus+=Math.max(0,RUN.hp)*40; if(best)bonus+=300;}
+  const finalScore=RUN.score+bonus;
+  const grade=RUN.fatal?(acc>=70?'C':'D'):(acc===100&&best?'S':acc>=85?'A':acc>=70?'B':acc>=50?'C':'D');
+  const resLabel=RUN.fatal?(c.side==='원고'?'패소 — 사건 실패':'사건 실패'):best?'이 사건 최선의 결론 확보':'결론 일부 손실';
+  RUN.result={verdict:out.verdict,score:finalScore,grade,acc,best,resLabel};
+  const bestMap=LS.get('best',{}); if(!bestMap[c.id]||bestMap[c.id]<finalScore){bestMap[c.id]=finalScore;LS.set('best',bestMap)}
+  const party=c.side==='원고'?(c.id==='deed'&&RUN.tr==='B'?`피고 ${N.H1}, ${N.H2}`:c.id==='crash'?`피고 ${N.D1}, ${N.Co}`:c.id==='fraud'?`피고 ${N.B}`:`피고 ${N.D}${c.id==='loan'?', '+N.G:''}`):`피고 ${N.D}`;
+  const sealWord=out.verdict.replace(' · ','\n').replace('소송대리 종료(해임)','해임').replace('소 취하로 종료','소취하');
+  const real2=RUN.answers;
+  $('#verdict').innerHTML=`<article class="paper">
+    <div class="seal">${esc(sealWord).replace('\n','<br>')}</div>
+    <div class="ct">${esc(c.court)}</div><h2>판결</h2>
+    <table><tr><td>사 건</td><td>${esc(fill(c.caseNo))} ${esc(c.sub.split(' — ')[0])}</td></tr>
+    <tr><td>원 고</td><td>${esc(N.P)}</td></tr><tr><td>피 고</td><td>${esc(party.replace('피고 ',''))}</td></tr>
+    <tr><td>${c.side} 대리인</td><td>변호사 (플레이어)</td></tr></table>
+    <h3>주 문</h3><ol>${out.order.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>
+    <div class="reason"><b>결론: ${esc(out.verdict)}</b>${RUN.fatal?`<br>이유 요지: ${esc(RUN.fatal.r)}`:''}${out.note?`<br><span style="color:#666">${esc(out.note)}</span>`:''}</div>
+  </article>
+  <aside class="report">
+    <div class="grade"><div class="g">${grade}</div><div><div class="r">${esc(resLabel)}</div><div style="color:var(--mute);font-size:14px">${c.side} 대리인 · 루트 ${esc(c.tracks[RUN.tr].label)}</div></div></div>
+    <div class="kv"><div><b>${finalScore.toLocaleString()}</b><span>최종 점수</span></div><div><b>${right}/${total}</b><span>정답 (${acc}%)</span></div><div><b>+${bonus}</b><span>판결 보너스</span></div></div>
+    ${out.lost&&out.lost.length?`<h4>${RUN.fatal?'패인':'놓친 것'}</h4><ul class="lost">${out.lost.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<h4>놓친 것</h4><p style="margin:0;color:#9fe0c8">없음 — 얻을 수 있는 최선의 판결이다.</p>'}
+    <h4>랭킹 등록</h4>
+    <form class="save" id="saveForm"><input id="nick" maxlength="12" placeholder="랭킹에 표시할 이름" value="${esc(LS.get('name',''))}" aria-label="랭킹 이름"><button class="btn" type="submit">등록</button></form>
+    <p id="saveMsg" style="font-size:13px;color:var(--mute);margin:6px 0 0"></p>
+    <h4>쟁점 복습 (${real2.length}개)</h4>
+    <ul class="rv">${real2.map(a=>`<li class="${a.ok?'':'bad'}"><details><summary><b>${a.ok?'○':'✕'}</b> ${esc(a.phase)} — 정답 ${a.a}</summary><div class="ex"><b style="color:#fff">${esc(a.q)}</b><br>${esc(fill(a.why))}<br><span style="color:var(--mute)">${esc(a.law)} · ${esc(a.ref)}</span></div></details></li>`).join('')}</ul>
+    <div class="acts">${RUN.fatal&&RUN.fatalAt<RUN.seq.length-1?'<button class="btn" id="practiceBtn">남은 쟁점 연습하기</button>':''}<button class="btn ${RUN.fatal?'ghost':''}" id="againBtn">같은 사건 다시 (새 조합)</button><button class="btn ghost" id="homeBtn">다른 사건</button></div>
+  </aside>`;
+  show('verdict');
+  $('#saveForm').onsubmit=async e=>{e.preventDefault();const name=$('#nick').value.trim().slice(0,12)||'무명 변호사';LS.set('name',name);
+    if(RUN.saved){$('#saveMsg').textContent='이미 등록했다.';return}RUN.saved=true;
+    const play={name,case:c.id,caseTitle:c.title,track:c.tracks[RUN.tr].label,score:finalScore,grade,acc,right,total,verdict:out.verdict,best,at:Date.now()};
+    const loc=LS.get('plays',[]);loc.unshift({...play,mine:1});LS.set('plays',loc.slice(0,100));
+    $('#saveMsg').textContent='등록 중…';const ok=await dbSavePlay(play);
+    $('#saveMsg').textContent=ok?'공유 랭킹에 등록했다.':'이 브라우저에 등록했다(공유 랭킹 저장소에 연결되지 않음).';};
+  $('#againBtn').onclick=()=>startCase(c.id); $('#homeBtn').onclick=()=>show('home');
+  const pb=$('#practiceBtn'); if(pb)pb.onclick=()=>{RUN.practice=true;RUN.done=false;RUN.i=RUN.fatalAt+1;show('game');renderHUD();renderProg();nextItem();};
+}
+function sortObj(o){return Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{})}
+function practiceReview(){
+  RUN.done=true; const pr=RUN.answers.filter(a=>a.practice); const ok=pr.filter(a=>a.ok).length;
+  $('#verdict').innerHTML=`<aside class="report" style="grid-column:1/-1"><div class="grade"><div class="g">${ok}/${pr.length}</div><div><div class="r">연습 모드 결과</div><div style="color:var(--mute);font-size:14px">랭킹에는 반영되지 않는다. 틀린 쟁점은 오답노트에 쌓였다.</div></div></div>
+  <h4>쟁점 복습</h4><ul class="rv">${pr.map(a=>`<li class="${a.ok?'':'bad'}"><details open><summary><b>${a.ok?'○':'✕'}</b> ${esc(a.phase)} — 정답 ${a.a}</summary><div class="ex"><b style="color:#fff">${esc(a.q)}</b><br>${esc(fill(a.why))}<br><span style="color:var(--mute)">${esc(a.law)} · ${esc(a.ref)}</span></div></details></li>`).join('')}</ul>
+  <div class="acts"><button class="btn" id="againBtn">같은 사건 다시 (새 조합)</button><button class="btn ghost" id="homeBtn">다른 사건</button></div></aside>`;
+  show('verdict'); $('#againBtn').onclick=()=>startCase(RUN.c.id); $('#homeBtn').onclick=()=>show('home');
+}
+
+/* ───── ranking ───── */
+let rankFilter='all';
+async function renderRank(){
+  $('#rankTabs').innerHTML=[['all','전체'],...CASES.map(c=>[c.id,`사건 ${c.no}`])].map(([k,l])=>`<button data-k="${k}" aria-pressed="${rankFilter===k}">${l}</button>`).join('');
+  $('#rankTabs').onclick=e=>{const b=e.target.closest('button');if(b){rankFilter=b.dataset.k;renderRank()}};
+  const box=$('#rankBox'); box.innerHTML='<div class="empty">불러오는 중…</div>';
+  let rows=null; const timer=new Promise(r=>setTimeout(()=>r(null),8000));
+  rows=await Promise.race([dbLoadAll(),timer]);
+  let shared=!!rows;
+  if(!rows)rows=LS.get('plays',[]);
+  if(rankFilter!=='all')rows=rows.filter(r=>r.case===rankFilter);
+  rows=rows.filter(r=>r&&typeof r.score==='number').sort((a,b)=>b.score-a.score).slice(0,50);
+  $('#rankLead').textContent=shared?'모든 플레이어의 기록이 함께 모인다. 점수 순 상위 50.':'이 브라우저에 저장된 기록이다(공유 랭킹 저장소에 연결되지 않은 상태).';
+  if(!rows.length){box.innerHTML='<div class="empty">아직 등록된 기록이 없다. 첫 판결을 받아 이름을 올려 보자.</div>';return}
+  box.innerHTML=`<table class="rk stack"><thead><tr><th>순위</th><th>이름</th><th>사건</th><th>판결</th><th>등급</th><th class="n">정답률</th><th class="n">점수</th><th>일시</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${(UID&&r.uid===UID)||r.mine||(r.name&&r.name===LS.get('name',''))?'me':''}"><td class="medal">${i+1}</td><td>${esc(r.name||'무명')}</td><td>${esc(r.caseTitle||'')}<br><span style="color:var(--mute);font-size:12px">${esc(r.track||'')}</span></td><td>${esc(r.verdict||'')}</td><td>${esc(r.grade||'')}</td><td class="n">${Number(r.acc)||0}%</td><td class="n"><b>${Number(r.score).toLocaleString()}</b></td><td>${fmtDate(r.at)}</td></tr>`).join('')}</tbody></table>`;
+}
+function fmtDate(t){const d=new Date(Number(t)||0);return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`}
+
+/* ───── notes & drill ───── */
+function allItems(){const out=[];CASES.forEach(c=>c.stages.forEach(st=>st.items.forEach(it=>out.push({c,st,it}))));return out}
+function renderNotes(){
+  const w=LS.get('wrong',{}); const ids=Object.values(w).sort((a,b)=>b.n-a.n||b.at-a.at);
+  const all=allItems();
+  if(!ids.length){$('#noteBox').innerHTML='<div class="empty">오답노트가 비어 있다. 사건을 진행하면 틀린 쟁점이 여기에 쌓인다.</div>';return}
+  $('#noteBox').innerHTML=ids.map(x=>{const f=all.find(o=>o.c.id===x.c&&o.it.id===x.id);if(!f)return'';const RN={P:'원고',D:'피고',G:'연대보증인',H1:'상속인1',H2:'상속인2',C:'전매수인',B:'수익자',E:'전득자',N:'신규임차인',D1:'운전자',Co:'택시회사'};const nf=s=>s.replace(/\{(\w+)\}(은|는|이|가|을|를|와|과)?(?![가-힣])/g,(m,k,p)=>RN[k]?(p?jo(RN[k],p):RN[k]):m);
+    return `<div class="note"><div class="h"><span>사건 ${f.c.no} · ${esc(f.c.title)} · ${esc(f.st.phase)}</span><span>틀린 횟수 ${x.n}</span></div><div class="q">${esc(nf(f.it.q))}</div><details><summary>정답 ${f.it.a} · 해설 보기</summary><p style="line-height:1.75">${esc(nf(f.it.why))}</p><p style="color:var(--mute);font-size:14px">${esc(f.it.law)} · ${esc(f.it.ref)}</p></details></div>`}).join('');
+}
+function drill(list){
+  if(!list.length){toast('풀 문제가 없다.');return}
+  const c={...CASES[0]}; // 가상 사건 래퍼
+  const nm=shuffle(NAMES);const N={};ROLEKEYS.forEach((k,i)=>N[k]=nm[i]);N.Co='한빛운수(주)';
+  RUN={c:{...c,title:'쟁점 복습 퀴즈',no:'★',side:'원고'},tr:'A',N,R3:'000',seq:list.map(o=>({st:{phase:`사건 ${o.c.no} · ${o.st.phase}`,place:o.st.place},it:o.it,cid:o.c.id})),i:0,flags:{},ideal:{},hp:5,score:0,streak:0,answers:[],done:false,practice:true};
+  $('#gTitle').textContent='쟁점 복습 퀴즈'; show('game'); renderHUD(); renderProg(); nextItem();
+}
+$('#drillBtn').onclick=()=>{const w=LS.get('wrong',{});const all=allItems();drill(shuffle(Object.values(w).map(x=>all.find(o=>o.c.id===x.c&&o.it.id===x.id)).filter(Boolean)).slice(0,15))};
+$('#drillAllBtn').onclick=()=>drill(shuffle(allItems()).slice(0,10));
+
+renderHome();
+}
+</script>
+</body>
+</html>

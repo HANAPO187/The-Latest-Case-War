@@ -5,6 +5,27 @@ rules_version = '2';
 // - 이미 올라간 기록은 아무도 수정·삭제할 수 없음 (관리는 Firebase 콘솔에서 직접)
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // 변론의 정석(민사소송 체험 게임) 랭킹 — /byeonron/
+    match /rank_byeonron/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name','score','acc','right','total','grade','caseId','verdict','best','at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 12
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0 && request.resource.data.score <= 20000
+        && request.resource.data.acc is int
+        && request.resource.data.acc >= 0 && request.resource.data.acc <= 100
+        && request.resource.data.right is int && request.resource.data.total is int
+        && request.resource.data.right <= request.resource.data.total
+        && request.resource.data.total >= 3 && request.resource.data.total <= 60
+        && request.resource.data.grade in ['S','A','B','C','D']
+        && request.resource.data.caseId is string && request.resource.data.caseId.size() <= 20
+        && request.resource.data.verdict is string && request.resource.data.verdict.size() <= 20
+        && request.resource.data.best is bool
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
     match /{col}/{id} {
       allow read: if col in ['rank_crim', 'rank_civ', 'rank_pub'];
       allow create: if col in ['rank_crim', 'rank_civ', 'rank_pub']
