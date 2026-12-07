@@ -271,7 +271,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CASES=window.CASES;
 const NAMES=['한도윤','서지후','김하린','박준서','이서연','정민재','최유나','강태오','윤소율','임현우','오가은','신재원','장예린','조승민','배수아','권도현','황지안','송민호','홍채원','문건우','안다인','유시우','남궁별','고은채','전하준','백승아','노윤호','구나연','성은찬','차서윤'];
-const ROLEKEYS=['P','D','G','H1','H2','C','B','E','N','D1','Co'];
+const ROLEKEYS=['P','D','G','H1','H2','C','B','E','N','D1','Co','O','T','L'];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -509,7 +509,7 @@ function finish(){
     const v=RUN.fatal.v; const ord = v.includes('각하')?['이 사건 소를 각하한다.','소송비용은 원고가 부담한다.']:v.includes('기각')?['원고의 청구를 기각한다.','소송비용은 원고가 부담한다.']:v.includes('취하')?['(원고의 소 취하로 소송 종료 — 판결 없음)']:['(소송대리인 해임 — 사건에서 손을 뗐다)'];
     let verdictWord=v;
     if(c.side==='피고'&&v.includes('해임'))verdictWord='소송대리 종료';
-    out={verdict:verdictWord,order:ord,lost:[RUN.fatal.r]};
+    out={verdict:verdictWord,order:ord,lost:[fill(RUN.fatal.r)]};
   } else {
     out=c.outcome(RUN.flags,RUN.tr,N);
     best=JSON.stringify(sortObj(RUN.flags))===JSON.stringify(sortObj(RUN.ideal));
@@ -521,7 +521,7 @@ function finish(){
   const resLabel=RUN.fatal?(c.side==='원고'?'패소 — 사건 실패':'사건 실패'):best?'이 사건 최선의 결론 확보':'결론 일부 손실';
   RUN.result={verdict:out.verdict,score:finalScore,grade,acc,best,resLabel};
   const bestMap=LS.get('best',{}); if(!bestMap[c.id]||bestMap[c.id]<finalScore){bestMap[c.id]=finalScore;LS.set('best',bestMap)}
-  const party=c.side==='원고'?(c.id==='deed'&&RUN.tr==='B'?`피고 ${N.H1}, ${N.H2}`:c.id==='crash'?`피고 ${N.D1}, ${N.Co}`:c.id==='fraud'?`피고 ${N.B}`:`피고 ${N.D}${c.id==='loan'?', '+N.G:''}`):`피고 ${N.D}`;
+  const party=c.side==='원고'?(c.id==='deed'&&RUN.tr==='B'?`피고 ${N.H1}, ${N.H2}`:c.id==='crash'?`피고 ${N.D1}, ${N.Co}`:c.id==='fraud'?`피고 ${N.B}`:c.id==='land'?(RUN.tr==='C'?`피고 ${N.D}`:`피고 ${N.D}, ${N.T}`):`피고 ${N.D}${c.id==='loan'?', '+N.G:''}`):`피고 ${N.D}`;
   const sealWord=out.verdict.replace(' · ','\n').replace('소송대리 종료(해임)','해임').replace('소 취하로 종료','소취하');
   const real2=RUN.answers;
   $('#verdict').innerHTML=`<article class="paper">
@@ -531,7 +531,7 @@ function finish(){
     <tr><td>원 고</td><td>${esc(N.P)}</td></tr><tr><td>피 고</td><td>${esc(party.replace('피고 ',''))}</td></tr>
     <tr><td>${c.side} 대리인</td><td>변호사 (플레이어)</td></tr></table>
     <h3>주 문</h3><ol>${out.order.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>
-    <div class="reason"><b>결론: ${esc(out.verdict)}</b>${RUN.fatal?`<br>이유 요지: ${esc(RUN.fatal.r)}`:''}${out.note?`<br><span style="color:#666">${esc(out.note)}</span>`:''}</div>
+    <div class="reason"><b>결론: ${esc(out.verdict)}</b>${RUN.fatal?`<br>이유 요지: ${esc(fill(RUN.fatal.r))}`:''}${out.note?`<br><span style="color:#666">${esc(out.note)}</span>`:''}</div>
   </article>
   <aside class="report">
     <div class="grade"><div class="g">${grade}</div><div><div class="r">${esc(resLabel)}</div><div style="color:var(--mute);font-size:14px">${c.side} 대리인 · 루트 ${esc(c.tracks[RUN.tr].label)}</div></div></div>
@@ -587,7 +587,7 @@ function renderNotes(){
   const w=LS.get('wrong',{}); const ids=Object.values(w).sort((a,b)=>b.n-a.n||b.at-a.at);
   const all=allItems();
   if(!ids.length){$('#noteBox').innerHTML='<div class="empty">오답노트가 비어 있다. 사건을 진행하면 틀린 쟁점이 여기에 쌓인다.</div>';return}
-  $('#noteBox').innerHTML=ids.map(x=>{const f=all.find(o=>o.c.id===x.c&&o.it.id===x.id);if(!f)return'';const RN={P:'원고',D:'피고',G:'연대보증인',H1:'상속인1',H2:'상속인2',C:'전매수인',B:'수익자',E:'전득자',N:'신규임차인',D1:'운전자',Co:'택시회사'};const nf=s=>s.replace(/\{(\w+)\}(은|는|이|가|을|를|와|과)?(?![가-힣])/g,(m,k,p)=>RN[k]?(p?jo(RN[k],p):RN[k]):m);
+  $('#noteBox').innerHTML=ids.map(x=>{const f=all.find(o=>o.c.id===x.c&&o.it.id===x.id);if(!f)return'';const RN={P:'원고',D:'피고',G:'연대보증인',H1:'상속인1',H2:'상속인2',C:'전매수인',B:'수익자',E:'전득자',N:'신규임차인',D1:'운전자',Co:'택시회사',O:'전 소유자',T:'건물 임차인',L:'전 임대인'};const nf=s=>s.replace(/\{(\w+)\}(은|는|이|가|을|를|와|과)?(?![가-힣])/g,(m,k,p)=>RN[k]?(p?jo(RN[k],p):RN[k]):m);
     return `<div class="note"><div class="h"><span>사건 ${f.c.no} · ${esc(f.c.title)} · ${esc(f.st.phase)}</span><span>틀린 횟수 ${x.n}</span></div><div class="q">${esc(nf(f.it.q))}</div><details><summary>정답 ${f.it.a} · 해설 보기</summary><p style="line-height:1.75">${esc(nf(f.it.why))}</p><p style="color:var(--mute);font-size:14px">${esc(f.it.law)} · ${esc(f.it.ref)}</p></details></div>`}).join('');
 }
 function drill(list){
@@ -601,6 +601,7 @@ $('#drillBtn').onclick=()=>{const w=LS.get('wrong',{});const all=allItems();dril
 $('#drillAllBtn').onclick=()=>drill(shuffle(allItems()).slice(0,10));
 
 renderHome();
+if(location.protocol==='file:')window.__bj={get run(){return RUN}};
 }
 </script>
 </body>

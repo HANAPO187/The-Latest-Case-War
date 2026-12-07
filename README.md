@@ -46,6 +46,6 @@
 변호사가 되어 민사소송을 처음부터 판결까지 진행하는 역전재판식 게임. 법적 쟁점마다 O·X로 판단하고, 오답이면 그 판단의 법적 효과(각하·기각·일부인용)를 그대로 받는다.
 
 - 주소: `https://hanapo187.github.io/The-Latest-Case-War/byeonron/`
-- 파일: `byeonron/index.html`(게임 본체), `byeonron/cases.js`(사건·쟁점 데이터)
+- 파일: `byeonron/index.html`(게임 본체), `byeonron/cases.js`(사건·쟁점 데이터) — 현재 사건 6개, 쟁점 106개
 - 출제 근거: 정연석 『로스쿨 민법의 정석(9판)』, 『The Basic 민사소송법(2026.05)』, 『최신 2.5개년 민사판례 총정리(26.09)』
 - 랭킹: 위 Firebase 프로젝트의 `rank_byeonron` 컬렉션을 함께 씁니다. **`firestore.rules`에 `rank_byeonron` 규칙이 추가되었으므로, Firebase 콘솔 → Firestore → 규칙 탭에 이 파일 내용을 다시 붙여넣고 게시해야 공유 랭킹이 켜집니다.** 게시 전에는 각자 기기에만 기록됩니다.
