@@ -46,6 +46,6 @@
 변호사가 되어 민사소송을 처음부터 판결까지 진행하는 역전재판식 게임. 변호사시험 민사기록형 모범답안처럼 ① 청구원인(또는 항변)의 요건사실을 여러 후보 중에서 골라 주장하고(복수 선택), ② 상대방 대리인·재판장·의뢰인의 주장이 나오면 4개의 재반박 중 하나를 고른다. 재반박에는 정면 반박뿐 아니라 상대 주장을 일부·전부 받아들이고 다툴 곳을 옮기는 선택도 있다. 오답이면 그 판단의 법적 효과(각하·기각·일부인용·해임)를 그대로 받는다.
 
 - 주소: `https://hanapo187.github.io/The-Latest-Case-War/byeonron/`
-- 파일: `byeonron/index.html`(게임 본체), `byeonron/cases.js`(사건·O/X 쟁점 데이터), `byeonron/debates.js`·`debates2.js`(증거서류·법정 공방·증인신문 데이터), `byeonron/claims.js`(요건사실 복수 선택), `byeonron/rebut1.js`·`rebut2.js`(재반박 선택지), `byeonron/mcq.js`(해설 보조) — 현재 사건 6개, 요건사실 문항 9개 · 재반박 문항 113개, 법정 공방 50여 개
+- 파일: `byeonron/index.html`(게임 본체), `byeonron/cases.js`(사건·O/X 쟁점 데이터), `byeonron/debates.js`·`debates2.js`(증거서류·법정 공방·증인신문 데이터), `byeonron/claims.js`(요건사실 복수 선택), `byeonron/rebut1.js`·`rebut2.js`(재반박 선택지), `byeonron/minso.js`(소송 흐름 속 민사소송법 쟁점), `byeonron/mcq.js`(해설 보조) — 현재 사건 6개, 요건사실 문항 9개 · 재반박 문항 113개 · 민사소송법 쟁점 44개(기존 절차 쟁점 포함 60여 개), 법정 공방 50여 개
 - 출제 근거: 정연석 『로스쿨 민법의 정석(9판)』, 『The Basic 민사소송법(2026.05)』, 『최신 2.5개년 민사판례 총정리(26.09)』
 - 랭킹: 위 Firebase 프로젝트의 `rank_byeonron` 컬렉션을 함께 씁니다. **`firestore.rules`에 `rank_byeonron` 규칙이 추가되었으므로, Firebase 콘솔 → Firestore → 규칙 탭에 이 파일 내용을 다시 붙여넣고 게시해야 공유 랭킹이 켜집니다.** 게시 전에는 각자 기기에만 기록됩니다.

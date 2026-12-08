@@ -138,6 +138,7 @@ h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;text-wrap:balance;mar
 .mcres li.miss{border-color:#b9925a;background:#fbf5e9}
 .mcres li .w{display:block;margin-top:4px;color:#555;font-size:13.5px}
 .judge-card .tag.claim{background:#1f5c52}
+.judge-card .tag.civ{background:#2b4a8a}
 .judge-card .who{display:block;margin:10px 0 4px;font-size:13px;font-weight:700;color:#7a2a1f;font-family:"Noto Sans KR"}
 .judge-card .say{display:block;border-left:4px solid #e0442f;background:#fff6f3;padding:10px 14px;border-radius:0 10px 10px 0;font-weight:600}
 .judge-card .ask{display:block;margin-top:12px;font-size:14px;font-weight:500;color:#555;font-family:"Noto Sans KR"}
@@ -382,8 +383,9 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
     <li><b>민사기록형 구조</b> — 사건은 변호사시험 민사기록형 모범답안처럼 흘러간다. <b>① 청구원인(요건사실)</b> → <b>② 상대의 항변</b> → <b>③ 나의 재항변(재반박)</b>. 피고 측 사건에서는 ① 자리에 피고의 항변 사실을 고른다.</li>
     <li><b>① 요건사실 · 복수 선택</b> — 소장(답변서)에 주장할 사실을 보기에서 모두 고른다. 꼭 필요한 사실만 골라야 정답이다. 빠뜨려도, 주장할 필요가 없는 사실(상대의 항변 사실, 재항변 사실, 단순한 증거)을 넣어도 틀린다. 해설에서 보기마다 왜 필요한지·불필요한지 알려 준다.</li>
     <li><b>②③ 상대 주장 → 재반박</b> — 상대 대리인(또는 재판장·의뢰인)의 말이 나오면 내 대응을 3~4개 보기에서 고른다. 「그렇지 않습니다. ~이기 때문입니다」로 반박하는 답도 있고, 상대 말이 일부 또는 전부 옳으면 그 부분은 인정하면서 다툴 곳만 다투는 답이 정답일 때도 있다.</li>
+    <li><b>민사소송법 쟁점</b> — 파란 「민사소송법」 표시가 붙은 판단은 소송 절차 자체의 문제다. 관할, 송달과 소장 각하, 당사자 확정, 중복소송, 청구의 추가, 공동소송, 반소, 참가와 소송승계, 불출석, 실기한 공격방어방법, 중단·수계, 소 취하와 재소금지, 소송대리권, 상소, 기판력, 재심이 사건이 흘러가는 순서대로 등장한다.</li>
     <li><b>법정 공방</b> — 쟁점 사이사이에는 양측 대리인이 날짜·금액·서류를 들어 사실관계를 주고받는 장면이 이어진다. 일부 장면에서는 지금 해야 할 주장을 고르는 선택이 나온다.</li>
-    <li><b>제한시간</b> — 판단은 25초 안에. 8초가 남으면 경고음이 울리고, 시간이 다 되면 오답으로 처리된다. 공부할 때는 상단 「제한시간」을 끄면 된다.</li>
+    <li><b>제한시간</b> — 요건사실 60초, 재반박 40초. 8초가 남으면 경고음이 울리고, 시간이 다 되면 오답으로 처리된다. 공부할 때는 상단 「제한시간」을 끄면 된다.</li>
     <li><b>사실관계</b> — 화면 오른쪽 빨간 「사실관계」 탭(또는 판단 카드의 버튼)을 누르면 사실관계·시간순 정리·당사자·진행 기록을 볼 수 있다. 판단 중에 열면 시간이 멈춘다.</li>
     <li><b>법적 효과</b> — 오답이면 그 판단대로 소송이 흘러간다. 재항변 사실을 주장하지 못하면 변론주의에 따라 청구가 기각되고, 제척기간을 넘기면 소가 각하된다. 이런 치명적 오답은 즉시 판결로 넘어간다.</li>
     <li><b>신뢰도(저울 5개)</b> — 가벼운 오답은 신뢰도를 깎는다. 0이 되면 의뢰인이 당신을 해임한다.</li>
@@ -405,6 +407,7 @@ table.rk{width:100%;border-collapse:collapse;font-size:15px}
 <script src="rebut1.js"></script>
 <script src="rebut2.js"></script>
 <script src="claims.js"></script>
+<script src="minso.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -423,6 +426,18 @@ const CASES=window.CASES;
         fx:k.fx||'요건사실을 빠뜨렸거나 주장할 필요가 없는 사실까지 주장해 재판부의 신뢰가 떨어졌다.',wrong:k.wrong||{hp:1},right:k.right,scene:k.scene||[],first:k.pos==='first'};
       if(k.replace){const i=st.items.findIndex(x=>x.id===k.replace);if(i>=0){if(!item.tracks)item.tracks=st.items[i].tracks;st.items.splice(i,1,item);return}}
       st.items.unshift(item);});
+    /* MINSO: 소송 흐름 속 민사소송법 쟁점 — 기존 단계에 끼워 넣거나 새 단계를 만든다 */
+    (((window.MINSO||{})[c.id])||[]).forEach(g=>{
+      const mk=k=>({id:k.id,mc:true,resp:true,civ:true,who:k.who||'opp',tracks:k.tracks,pick:k.pick,q:k.q,opts:k.o,a:'0',why:k.why,law:k.law,ref:k.ref,
+        fx:k.fx||'민사소송법상 절차를 잘못 밟아 재판부의 신뢰가 떨어졌다.',wrong:k.wrong||{hp:1},scene:k.scene||[]});
+      const its=g.items.map(mk); let st;
+      if(g.stage){st={...g.stage,items:[]};const ref=g.after||g.before;let i=c.stages.findIndex(x=>x.phase===ref);
+        if(i<0)i=c.stages.length-1+(g.before?1:0);c.stages.splice(g.after?i+1:i,0,st);st.items.push(...its);return}
+      st=c.stages.find(x=>x.phase===g.in); if(!st)return; const at=g.at||'end';
+      if(at==='start')st.items.unshift(...its);
+      else if(at==='end')st.items.push(...its);
+      else{const [w,id]=at.split(':');let i=st.items.findIndex(x=>x.id===id);if(i<0)i=st.items.length;else if(w==='after')i++;st.items.splice(i,0,...its)}
+    });
   });})();
 function multiOpts(it){const t=(RUN&&RUN.tr)||(it.tracks&&it.tracks[0])||'A';return it.opts.filter(o=>!o.tracks||o.tracks.includes(t))}
 function needKey(it){return multiOpts(it).map((o,i)=>o.need?i:-1).filter(i=>i>=0).join(',')}
@@ -595,7 +610,7 @@ function titleCard(k,cb){
   if(k===3)head='변론준비기일';
   if(k===4){RUN.hearing++;head=`제${RUN.hearing}회 변론기일`;}
   if(k===7)head='판결 선고기일';
-  const where=k>=3?`${c.court} ${c.no+10}민사부 · ${fill(c.caseNo)}`:(k===1?`${c.court} 종합민원실 · 사건번호 ${fill(c.caseNo)} 부여`:'법률사무소');
+  const where=k>=3?`${c.court} ${/가단/.test(c.caseNo)?`민사${c.no+10}단독`:`${c.no+10}민사부`} · ${fill(c.caseNo)}`:(k===1?`${c.court} 종합민원실 · 사건번호 ${fill(c.caseNo)} 부여`:'법률사무소');
   const box=document.createElement('div'); box.className='titlecard';
   box.innerHTML=`<div><div class="k">${esc(where)}</div><h3>${esc(head)}</h3><p>${esc(sub)}</p><div class="bar"></div></div>`;
   playLines.id++; $('#dlg').classList.add('hide');
@@ -772,7 +787,7 @@ function askItem(st,it){
     const whoName={opp:RUN.c.side==='원고'?'피고 대리인':'원고 대리인',judge:'재판장',client:'의뢰인 '+(RUN.c.side==='원고'?RUN.N.P:RUN.N.D),self:'사건 검토'}[it.who]||'';
     const ask={opp:'상대의 주장에 어떻게 대응할까? — 반박하거나, 옳은 부분은 받아들이며 다툴 곳을 고른다.',judge:'재판장에게 어떻게 답할까?',client:'의뢰인에게 어떻게 답할까?',self:'어떻게 정리할까?'}[it.who]||'';
     if(it.multi) $('#jQ').innerHTML=`<span class="tag claim">요건사실 · 복수 선택</span>${esc(fill(it.q))}<span class="ask">주장해야 할 사실만 모두 고르고 「이대로 주장한다」를 누른다. 필요 없는 사실을 넣어도 틀린다.</span>`;
-    else if(it.resp) $('#jQ').innerHTML=`<span class="tag mcq">${it.who==='opp'?'재반박':'대응'}</span><span class="who">${esc(whoName)}</span><span class="say">${esc(fill(it.q))}</span><span class="ask">${esc(ask)}</span>`;
+    else if(it.resp) $('#jQ').innerHTML=`${it.civ?'<span class="tag civ">민사소송법</span>':''}<span class="tag mcq">${it.who==='opp'?'재반박':'대응'}</span><span class="who">${esc(whoName)}</span><span class="say">${esc(fill(it.q))}</span><span class="ask">${esc(ask)}</span>`;
     else $('#jQ').innerHTML=`<span class="tag ${it.mc?'mcq':''}">${it.mc?'선택형':'O / X'}</span>${esc(fill(it.q))}`;
     $('#oxBox').classList.toggle('hide',!!(it.mc||it.multi)); $('#mcBox').classList.toggle('hide',!(it.mc||it.multi));
     $('#jKbd').textContent=(it.multi?'키보드 숫자로 고르고 Enter로 제출':it.mc?'키보드 1~4':'키보드 O / X')+` · ${fastSec}초 안에 맞히면 속결 보너스 · 시간이 다 되면 오답 처리`;
@@ -909,7 +924,7 @@ function sentence(cb){
 }
 function computeOutcome(){
   const c=RUN.c;
-  if(RUN.fatal){const v=RUN.fatal.v;return {fatal:true,verdict:v,order:v.includes('각하')?['이 사건 소를 각하한다.','소송비용은 원고가 부담한다.']:v.includes('기각')?['원고의 청구를 기각한다.','소송비용은 원고가 부담한다.']:v.includes('취하')?['(원고의 소 취하로 소송 종료 — 판결 없음)']:['(소송대리인 해임 — 사건에서 손을 뗐다)']}}
+  if(RUN.fatal){const v=RUN.fatal.v;return {fatal:true,verdict:v,order:RUN.fatal.order?RUN.fatal.order.map(fill):v.includes('각하')?['이 사건 소를 각하한다.','소송비용은 원고가 부담한다.']:v.includes('기각')?['원고의 청구를 기각한다.','소송비용은 원고가 부담한다.']:v.includes('취하')?['(원고의 소 취하로 소송 종료 — 판결 없음)']:['(소송대리인 해임 — 사건에서 손을 뗐다)']}}
   return c.outcome(RUN.flags,RUN.tr,RUN.N);
 }
 $('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer()});
@@ -926,7 +941,7 @@ function finish(){
   const real=RUN.answers.filter(a=>!a.practice); const right=real.filter(a=>a.ok).length; const total=RUN.qTotal;
   let out,best=false;
   if(RUN.fatal){
-    const v=RUN.fatal.v; const ord = v.includes('각하')?['이 사건 소를 각하한다.','소송비용은 원고가 부담한다.']:v.includes('기각')?['원고의 청구를 기각한다.','소송비용은 원고가 부담한다.']:v.includes('취하')?['(원고의 소 취하로 소송 종료 — 판결 없음)']:['(소송대리인 해임 — 사건에서 손을 뗐다)'];
+    const v=RUN.fatal.v; const ord = RUN.fatal.order?RUN.fatal.order.map(fill):v.includes('각하')?['이 사건 소를 각하한다.','소송비용은 원고가 부담한다.']:v.includes('기각')?['원고의 청구를 기각한다.','소송비용은 원고가 부담한다.']:v.includes('취하')?['(원고의 소 취하로 소송 종료 — 판결 없음)']:['(소송대리인 해임 — 사건에서 손을 뗐다)'];
     let verdictWord=v;
     if(c.side==='피고'&&v.includes('해임'))verdictWord='소송대리 종료';
     out={verdict:verdictWord,order:ord,lost:[fill(RUN.fatal.r)]};
@@ -942,7 +957,7 @@ function finish(){
   RUN.result={verdict:out.verdict,score:finalScore,grade,acc,best,resLabel};
   const bestMap=LS.get('best',{}); if(!bestMap[c.id]||bestMap[c.id]<finalScore){bestMap[c.id]=finalScore;LS.set('best',bestMap)}
   const party=c.side==='원고'?(c.id==='deed'&&RUN.tr==='B'?`피고 ${N.H1}, ${N.H2}`:c.id==='crash'?`피고 ${N.D1}, ${N.Co}`:c.id==='fraud'?`피고 ${N.B}`:c.id==='land'?(RUN.tr==='C'?`피고 ${N.D}`:`피고 ${N.D}, ${N.T}`):`피고 ${N.D}${c.id==='loan'?', '+N.G:''}`):`피고 ${N.D}`;
-  const sealWord=out.verdict.replace(' · ','\n').replace('소송대리 종료(해임)','해임').replace('소 취하로 종료','소취하');
+  const sealWord=out.verdict.replace(' · ','\n').replace('무변론 패소','패소').replace('소송대리 종료(해임)','해임').replace('소 취하로 종료','소취하');
   const real2=RUN.answers;
   $('#verdict').innerHTML=`<article class="paper">
     <div class="seal">${esc(sealWord).replace('\n','<br>')}</div>
